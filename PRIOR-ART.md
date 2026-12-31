@@ -29,4 +29,22 @@ The two stars concern $S=\{1,4\}$ and $S=\{2,3\}$ with $D=\{2,3\}$. I found no p
 
 The other two rows are the non-convergence results of [NR, Section 5](https://arxiv.org/pdf/2503.23196#page=8), formalized in [Negative.lean](IMark/Negative.lean).
 
-No claim of worldwide priority, award or independent peer review is made. The formal checker checks the stated propositions. A reader must still compare them with the intended mathematical questions.
+## Research on the starred rows and related games
+
+The [new study](STARS.md) uses the starred rows as research questions. The authors' [Section 6](https://arxiv.org/pdf/2503.23196#page=9) asks about extending the convergence technique and restricting guesses. The distinction between pointwise and uniform convergence and the precise tests in this repository are stated here in our own notation.
+
+Sopena's [Theorem 1](https://arxiv.org/pdf/1509.04199#page=4) gives aperiodicity for the full Grundy sequence with a nonempty divisor set. It does not imply aperiodicity of the win/loss bit. [Friman and Nivasch, Section 1.5](https://arxiv.org/pdf/2007.00721#page=3) include nonperiodic outcomes for other single-divisor families. The two-divisor results there concern a single subtraction. The [original non-convergence arguments](https://arxiv.org/pdf/2503.23196#page=7) include a shift when all subtractions and divisors have a common factor. Our common-subtraction obstruction also permits the factors obstructing different divisors to be different.
+
+Additional searches used the two exact subtraction pairs, their single-divisor variants, periodic outcomes, residue classes, the ratio-two family, coprimality to six, $496k$, the sum-seven and sum-nine games, and the numbers 72, 62 and 56. No earlier matching result was found for these specific classifications or the two outcome aperiodicity statements in the public sources examined. In particular the [earlier proof for $k=1$](https://github.com/student3336/lean-proof-collection/blob/68ce63cbd202760c4b62f022eca73bf86ecc9629/imark-subtract12-23-exact21/Main.lean#L207-L214) already gives 21. The extension with subtraction set $\{k,2k\}$ allows every positive $k$.
+
+A second OEIS check used all five games with subtraction pairs $(1,4),(2,3),(1,6),(2,5),(3,4)$ and divisors 2 and 3. For each game, the full values and zero positions were each checked for 18 terms and the zero indicator for 30 terms starting at heap zero. No complete match at these lengths occurred at any offset in the available stripped data. Short internal matches can be coincidental.
+
+### Background on the auxiliary arguments
+
+- [Hu, Theorem 4](https://arxiv.org/pdf/1605.09403#page=4), [journal version](https://doi.org/10.1016/j.aam.2016.11.002), gives quadratic factor complexity for the multiplicative parity of the sum of the two-adic and three-adic valuations. The subtraction pair $(1,2)$ interleaves residue classes and has two exceptional cores, 5 and 11. Its direct proof uses the formula in this repository.
+- The linear complexity bound for automatic sequences and the gap dichotomy for automatic sets are classical. See [Cobham](https://doi.org/10.1007/BF01706087), [Rigo, Theorem 2](https://arxiv.org/pdf/1204.5887#page=5) and [Rigo–Waxweiler](https://arxiv.org/pdf/0907.0624#page=3). The finite Morse–Hedlund argument here uses the standard connection between repetitions and factor complexity, also stated in [Hu](https://arxiv.org/pdf/1605.09403#page=1).
+- [Chapman, Section 3](https://arxiv.org/pdf/1902.01149#page=12) discusses positive lower density for multiplicatively syndetic sets and earlier work of Graham, Spencer and Witsenhausen. Here the game supplies a specific covering by a rectangle of smooth multipliers. The counting proof gives an explicit bound in terms of the assumed delay.
+- [Hoffmann](https://arxiv.org/pdf/2005.05907#page=3) gives background on reset words. [Shallit](https://arxiv.org/abs/2310.14252) and [self-verifying predicates](https://arxiv.org/abs/2507.19717) provide precedents for finding and certifying finite automata.
+- [Allouche–Shallit, Theorem 2.2](https://doi.org/10.1017/S1446788713000074) gives a criterion for finite-alphabet digit recurrences. See also [Ding, Theorem 1](https://arxiv.org/pdf/2612.17056#page=8) on contractive recurrences. [Kupin](https://arxiv.org/abs/1201.0171) treats subtraction and rounded-up division with terminal heap one. In i-Mark a division move is permitted only when the heap is exactly divisible.
+
+A source search can miss unpublished work and unindexed repositories. No result here should be interpreted as a claim of priority or a prize.

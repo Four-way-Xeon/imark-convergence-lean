@@ -3,8 +3,9 @@ import IMark.Game
 /-!
 # Two subtractions u < v with exact divisors 2 and 3
 
-A common model for the two starred rows of Table 1. The conclusions
-for these rows are lower bounds only.
+A common model for the two starred rows of Table 1. This file gives
+the definitions and the lower-bound principle. See `IMark.Stars` for
+the synchronization tests and the results on the actual outcomes.
 -/
 
 namespace IMark.Long

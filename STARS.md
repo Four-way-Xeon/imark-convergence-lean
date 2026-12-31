@@ -1,0 +1,214 @@
+# Two starred rows of i-Mark
+
+**A research note with Lean 4 proofs** · [Statements](IMark/Stars.lean) · [Dictionaries](WORDS.md) · [Other games](FAMILIES.md) · [Verification](VERIFY.md) · [Sources](PRIOR-ART.md)
+
+The two questions about **uniform** convergence remain open in this work. The results below give equivalent tests on the actual outcome sequence, exact local times at millions of consecutive starts, and a decision procedure for the **fixed-start outcome** problem. No assumption about convergence is used to compute the true values in the examples.
+
+## 1. What is being synchronized?
+
+Use $(u,v)=(1,4)$ or $(2,3)$. A positive heap $m$ can move to $m-u$ and $m-v$ when these are nonnegative, and to $m/d$ for $d\in\{2,3\}$ when $d$ divides $m$. The empty heap has no moves. The true value $G(m)$ is the least missing nonnegative integer among the values of all legal followers. Write $Z(m)=[G(m)=0]$.
+
+At start $a$, a guess $f$ assigns values to $[a,a+v)$. Each guess lies between zero and the number of moves at its heap. From $m=a+v$ on,
+
+$$
+f(m)=\operatorname{mex}\left(\{f(m-u),f(m-v)\}\cup D_m\right),
+\qquad D_m=\{G(m/d): d\in\{2,3\},\ d\mid m\}.
+$$
+
+In particular, **division uses truth even if the quotient is inside the guessed interval**. This is the convention of [Nivasch and Rubinstein, Section 2](https://arxiv.org/pdf/2503.23196#page=3). The Lean definition uses a list for the follower values. Repetitions do not affect the minimum excluded value.
+
+* A uniform bound $c\ge v$ requires agreement of every two legal trajectories throughout $[a+c,a+c+v)$, for every $a$. Agreement then persists by induction. True play is legal.
+* Pointwise convergence allows the time of permanent agreement to depend on the start. Even allowing a separate time for each legal guess gives the same property here.
+* $T(a)$ denotes the least offset of permanent agreement on the **zero bit** at a single start, across all legal seeds. Set $T(a)=\infty$ if there is no such offset.
+
+The definitions and bridges are [LongGame.lean](IMark/LongGame.lean), [Pointwise.lean](IMark/Research/Pointwise.lean) and [SparseProfile.lean](IMark/Research/SparseProfile.lean).
+
+## 2. Exact reduction to a single bit
+
+Put $H(m)=[0\in D_m]$. For every guessed trajectory its zero indicator $P$ obeys the Boolean recurrence
+
+$$
+P(m)=\neg\left(H(m)\lor P(m-u)\lor P(m-v)\right).
+$$
+
+At level $j$ use the **true** blocking sequence $B_j(m)=[G(m)<j\ \lor\ j\in D_m]$. Once all levels below $j$ are correct, the indicator for value $j$ evolves by the same recurrence with $B_j$ in place of $H$. This follows from the two mex conditions that all smaller values occur and $j$ is absent. The [layer lemma](IMark/Research/RankLayers.lean) also constructs legal full trajectories from binary histories after a fixed warm-up.
+
+Write $S_j(c)$ for uniform binary synchronization with input $B_j$ by offset $c$, including arbitrary binary histories. The following are proved with the indicated constants.
+
+| Game | From full agreement at $c$ | From $S_0(c)$ | Additional implication |
+|---|---|---|---|
+| $\{1,4\}$ | $S_0(c)$ | Full agreement by $c+493$ | $S_1(c+145)$ |
+| $\{2,3\}$ | $S_0(c)$ | Full agreement by $2c+685$ | $S_1(c+612)$ |
+
+[Projection to zero](IMark/Research/TransferReverse.lean) handles exceptional small starts separately. At ordinary starts any binary window can be encoded by legal values zero and one. A separately checked prefix covers starts where a zero could be mandatory.
+
+For a given $c$, $S_0(c)$ is **equivalent** to testing just the legal all-zero guess at every start against $Z$ at every offset at least $c$. It is also equivalent to comparing the zero indicators of the two constant guesses zero and one at every $a>v$ from that offset on. These exact tests are in [SparseBirth.lean](IMark/Research/SparseBirth.lean). They allow no slack in the binary time $c$.
+
+There is a related result for completely arbitrary input words. Fix any one binary seed. Every trajectory agrees on its whole tail with a copy of that seed started between $a$ and $a+s$, with agreement from $a+s$ on. The sharp worst cases over words and fixed seeds are $s=10$ and $s=6$ respectively. The checker in [OneSeed.lean](IMark/Research/OneSeed.lean) follows the unknown window and the list of all currently available shifted copies until there is a match.
+
+## 3. Why the other levels can be eliminated
+
+**Rank and overlap.** At a fixed start, consider the possible Boolean histories after an input interval. By offset 35 in the first game and 27 in the second, at most two distinct zero tails remain, even when the initial values are unrestricted. Both times are best possible. [RankSharp.lean](IMark/Research/RankSharp.lean) gives three legal histories at starts 38,815,330 and 439,758 that still have three distinct windows one offset earlier.
+
+To bound the rank from above, track sets of possible histories at the root, half and third. When updating an upstream position, a division can suppress a zero only if there is a legal divisor. Allow every such suppression except those excluded by proved local restrictions. This retains all genuine trajectories. A checked search from arbitrary initial states and finitely many scheduling residues bounds the rank. See [RankTwo.lean](IMark/Research/RankTwo.lean) and [RankLocal.lean](IMark/Research/RankLocal.lean). No periodicity of values is assumed.
+
+Suppose two intervals retain a distinction at their right endpoints and overlap by at least the rank-two time. Take a pair entering on the left which is still distinct at the end of the overlap. Those two histories exhaust the possible continuations from the start of the overlap. The distinction on the right must therefore be between these very continuations. The union retains a distinction. This is the [splice lemma](IMark/Research/LocalReset.lean). It applies repeatedly over an arbitrary number of intervals.
+
+**Transfer from level one.** Compare a level-one trajectory to the true indicator $[G=1]$. If the two differ at a later heap, they differ somewhere in each earlier updated window of length $v$. Otherwise equality would propagate. For a base $B$ divisible by 36, two finite implications relate this to zero histories.
+
+| Game | Base | Every $v$-window has a one-bit discrepancy in | Zero seeds begin at | Zero histories cannot all agree beginning at | Updates | Overlap |
+|---|---:|---|---:|---:|---:|---:|
+| $\{1,4\}$ | $B\ge36$ | $[B,B+142]$ | $B+32$ | $B+103$ | 71 | 35 |
+| $\{2,3\}$ | $B\ge288$ | $[B,B+602]$ | $B+267$ | $B+330$ | 63 | 27 |
+
+In the last column the next base is $B+36$. The endpoints for zero histories refer to first positions of length-$v$ windows. A contradiction to the desired implication would supply an assignment to a finite Boolean formula. The variables encode low values of the root and quotient rows, the comparison trajectory and a few zero histories. Unknown deeper values are allowed extra choices. The [first embedding](IMark/Research/Transfer14.lean) and [second embedding](IMark/Research/Transfer23Bridge.lean) prove that every genuine counterexample would satisfy the formula, including when the base has additional factors of two or three.
+
+A SAT solver was used to discover refutations. The [Lean checker](IMark/Research/Transfer14Check.lean) proves soundness of binary resolution and checks the recorded steps from the input clauses to the empty clause. In particular, the 63-update check contains 98,756 resolution steps. [Transfer23.lean](IMark/Research/Transfer23.lean) connects the refutation to the embedded trajectories. The overlap lemma then turns these local exclusions into the two unbounded-length implications for $S_1$ above. The finite prefixes preceding the first aligned bases are handled explicitly.
+
+**Higher values.** Once zero and one are correct, a disagreement can propagate only through a subtraction follower at a heap of true value at least two. Keep the true values clipped at two in three sliding windows. At the root, mark high positions that could still carry a discrepancy. Once every mark disappears, all later values are correct. [High.lean](IMark/Research/High.lean) proves the check sound for any property forced at low positions and inherited from both subtraction followers elsewhere. [HighBounds.lean](IMark/Research/HighBounds.lean) verifies that 60 and 73 additional steps suffice. This proves the basic bounds $2c+205$ and $2c+685$.
+
+**Sharper first row.** A separate [612-position test](IMark/Research/Transfer14Delay.lean) concerns the **last** zero discrepancy. If it occurs at $t\ge a+327$, every one bit at $t+323$ or later is correct. If all zero discrepancies stop earlier, the previous aligned transfer applies. Two short reset words deal with small starts. In all cases the first two layers are correct at $a+c+433$, giving $c+493$ after the high positions. The additional certificate contains 186,514 binary resolutions.
+
+## 4. What a short reset means
+
+There are two useful meanings of reset. For a literal history reset, every possible seed leads to the same complete window. The rank-two lemma implies that any long enough resetting interval contains such a subinterval of length 36 or 28, respectively. [ResetWord.lean](IMark/Research/ResetWord.lean) supplies an executable test.
+
+For a phase reset we identify histories giving the same future response to **every** continuation of the input. The [response equivalence](IMark/Research/ResidueFamilyResponse.lean) uses the eight four-bit histories without adjacent ones for the first row, and all eight three-bit histories for the second. In the first game three updates suffice to enforce the adjacency restriction. Histories `1001` and `0001` then have the same future behavior. The quotient has seven states. The second game has five states. [Optimality](IMark/Research/ResidueFamilyOptimal.lean) concerns arbitrary future inputs.
+
+The [word lists](WORDS.md) are exact for the actual input $H$. A minimal reset contains no shorter contiguous reset. For the first game [search](IMark/Research/ResidueFamilyFourSearch.lean) tracks the images of the whole prefix and the same prefix with the first letter dropped, with simultaneous constraints on the true quotient rows. Once the two images agree the word cannot be minimal after any extension. Finitely many remaining candidates are either excluded by further true-quotient constraints or witnessed in the game. This gives **39 words**, of maximum length **33**.
+
+In the second game, record the positions with $H=1$ modulo five in chronological order, and collapse consecutive equal residues. Take successive differences modulo five in this reduced sequence. A phase reset occurs exactly when a pair of successive differences is
+
+$$
+(1,1),\quad(1,3),\quad(4,2),\quad(4,4).
+$$
+
+The [phase calculation](IMark/Research/ResidueFamilyTriples.lean) applies to arbitrary inputs. The [17-position bound](IMark/Research/ResidueFamilyWindows.lean) on the span of a shortest local witness uses the real game's restrictions. Checking the remaining shapes gives **13 words**, of maximum length **17**. For instance, heaps 24,204 through 24,220 have blocking positions 24,204, 24,208, 24,218 and 24,220. After compression their residues are $4,3,0$. The differences are $4,2$.
+
+In either row let $F(L)$ mean that each interval of $L$ updates starting at $a+v$ contains a full dictionary word. The interval may contain different words at different starts. Every full bound $c$ implies $F(c)$. Conversely $F(L)$ gives the bound $L+499$ or $2L+691$, respectively. See [Dictionaries.lean](IMark/Research/Dictionaries.lean). Whether some $L$ works is an infinite question.
+
+## 5. Exact times and jumps
+
+| Subtractions | Start $a$ | $T(a-1)$ | $T(a)$ | Last seed | Last possible discrepancy |
+|---|---:|---:|---:|---:|---:|
+| 1, 4 | 492,988,955,489,610 | 21 | 1,271,751 | 492,988,955,489,613 | 492,988,956,761,360 |
+| 2, 3 | 3,837,374,544 | 3 | 1,146,440 | 3,837,374,546 | 3,838,520,983 |
+
+At each displayed $a$, every trajectory, even with illegal seeds, satisfies
+
+$$
+[f(a+T(a)-1)=0]=[f(a+v-1)=0].
+$$
+
+The last seed position is blocked by division to zero. Starting one heap earlier therefore forces this position to be nonzero. Starting exactly at $a$ permits either value there. The [two profiles and their preceding times](IMark/Research/SparseBounds.lean) show how an extra choice at just one heap can change the waiting time.
+
+The [sparse checker](IMark/Research/Sparse.lean) takes a directed acyclic graph of intervals. It verifies an initial true prefix and, for each distant interval, reads only previously established half and third suffixes. A short table covers every one of the $2^v$ incoming binary histories. Only after all these rows share a full window can that suffix be used as a source. At the target, group the initial histories by the last bit. The two resulting long rows disagree at the claimed endpoint and have identical windows from the next heap. The [generator](IMark/Research/SparseGenerate.lean) supplies candidate data to the kernel. The graphs have 376 and 97 cells containing 3,147,373 and 2,589,224 candidate bits, respectively, excluding the seed rows and final traces.
+
+There is also an infinite structural result. If $a\ge v$ and $T(a)>w$ for $w=36$ or $28$, then $T(a+1)=T(a)-1$, using the usual convention at infinity. This follows by splicing with the short overlap. In particular the two tables imply [exact times throughout 1,271,716 and 1,146,413 consecutive starts](IMark/Research/SparseIntervals.lean). For starts where $T(a-1)\le w$, the backward truth tables of the recurrence restrict how the next discrepancy can arise. [SparseCuts.lean](IMark/Research/SparseCuts.lean) and [SparseBirth.lean](IMark/Research/SparseBirth.lean) use these restrictions to justify the exact all-zero-guess test of Section 2.
+
+[The failure alternatives](IMark/Research/SparseTrichotomy.lean) are mutually exclusive. Either a first start with infinite waiting time exists and every later start has infinite waiting time too, or all times are finite and there are arbitrarily large jumps immediately following a short wait. In the latter case there are arbitrarily long descending runs of exact waiting times.
+
+## 6. Pointwise convergence and a finite test for a fixed start
+
+The [pointwise theorem](IMark/Research/FiveTest.lean) gives the same equivalence for both starred rows.
+
+$$
+\begin{aligned}
+&\text{Every legal guess eventually agrees with the full true sequence}\\
+&\qquad\Longleftrightarrow\quad
+\forall N\ \exists m\ge N,\qquad 5\mid m\quad\text{and}\quad G(m)=0.
+\end{aligned}
+$$
+
+Here is the structure of the proof.
+
+1. Arbitrarily late zero resets suffice for pointwise convergence. A first one fixes the zero bits. A sufficiently later one, combined with the transfer argument, fixes the one bits. The high positions then follow. Conversely, if the all-zero guess eventually gets the zero bits right at each start, the finite shift theorem for one seed combines finitely many copies to give a late reset. See [Pointwise.lean](IMark/Research/Pointwise.lean).
+2. If large multiples of five are always nonzero, choose a large multiple of five as the final seed and guess zero there. Later multiples of five cannot have division options to zero once all quotients are large. A zero forces both its subtraction successors to be nonzero. It therefore reproduces five steps later whenever the new heap has no division move to zero. The guess disagrees on an infinite progression.
+3. In the other direction, a persistent disagreement must survive in every window of length $v$. Mark a pair ending at $m$ if both $m$ and $m-(3-u)$ have true value zero. Local certificates for [the first](IMark/Research/Transfer14Phase.lean) and [second](IMark/Research/RankLift.lean) rows force these pairs to recur with bounded separation. Their classes are $2m-2$ and $m+2$ modulo five respectively. Lift the latest class to an integer walk $X$, taking balanced increments.
+4. The local rules bound increments by one and make the nearest multiples of five to $2X(n)+X(\lfloor n/2\rfloor)$ and $2X(n)-X(\lfloor n/3\rfloor)$ constant on the controlled interval. The [integer lift](IMark/Research/RankLiftInteger.lean) shows that a translation by a multiple of five gives a walk $Y$ satisfying
+
+$$
+|2Y(n)+Y(\lfloor n/2\rfloor)|\le2,\qquad
+|2Y(n)-Y(\lfloor n/3\rfloor)|\le2.
+$$
+
+A deviation of magnitude at least two keeps its sign on division by three or four and reverses it on division by two. The elementary [scale argument](IMark/Research/PhaseScale.lean) finds two close products of powers of two and three with opposite parities of the exponent of two. After scaling down, a large deviation would give opposite signs of magnitude at least two at the same or adjacent indices. This is impossible. With $|Y|\le1$, no marked pair contains a multiple of five. The checked isolation rule then excludes **every** sufficiently late zero on a multiple of five.
+
+A sharper [finite argument](IMark/Research/RankLiftFast.lean) bounds the size of a deviation by comparing multiplication by nine followed by division by eight with the original scale. Once the size is at most two, a further local check excludes the extreme phases. If the separation lasts long enough, all multiples of five must be nonzero in a whole test interval. The [predecessor theorem](IMark/Research/PredecessorBounds.lean) proves that, for each $N$, existence of a zero on a multiple of five at or after $N$ is already witnessed in the inclusive interval $[N,U(N)]$, where
+
+| Game | $U(N)$, using truncated subtraction on natural numbers |
+|---|---|
+| $\{1,4\}$ | $\max(669,108(N-1)+525)$ |
+| $\{2,3\}$ | $\max(953,24(N-1)+665)$ |
+
+Thus one empty test interval forces permanent absence after $N$. At a suitably later start this supplies a persistent alternative to true play. The rank-two bound forces any trajectory still disagreeing with truth past that point to follow this alternative. This last argument is formalized in [Stop.lean](IMark/Research/Stop.lean).
+
+### Explicit one-heap test
+
+For each fixed trajectory started at $a$, set
+
+$$
+C_{14}(a)=2{,}754{,}990{,}144a+275{,}548{,}619{,}849,\qquad
+C_{23}(a)=17{,}006{,}112a+1{,}711{,}635{,}253.
+$$
+
+Take $m$ to be the first multiple of five at or above the corresponding $C(a)$. Then
+
+$$
+\left(\exists t\ \forall n\ge t,\quad f(n)=0\ \Longleftrightarrow\ G(n)=0\right)
+\quad\Longleftrightarrow\quad
+\left(f(m)=0\ \Longleftrightarrow\ G(m)=0\right).
+$$
+
+If the test passes, agreement on the zero bit holds at **every** heap from $C(a)$ onwards. If it fails, the guess is zero and the true value is nonzero at **every multiple of five** from $C(a)$ onwards. These are absolute heap indices. The bounds are large and refer to the position examined. The theorem makes no promise that a naive evaluation at that heap is fast.
+
+[LinearStop.lean](IMark/Research/LinearStop.lean) also proves that if the two equivalent pointwise conditions hold, then full agreement from start $a$ is guaranteed at every heap
+
+$$
+n\ \ge\ C\big(C(a+v)+555\big)+675.
+$$
+
+This is affine in $a$. Determining whether the dependence on $a$ can be removed is precisely the remaining uniform question.
+
+## 7. The outcomes themselves are aperiodic
+
+For both games, on **any** closed interval $[a,b]$ where the outcome word has a positive period $p$,
+
+$$
+b < 3a+7p+12.
+$$
+
+First, [matching the quotient windows](IMark/Research/Matching.lean) shows that a longer periodic interval forces the standard pattern $Z(m)=[m\bmod 5\in\{u,v\}]$ on the interval, then on the entire tail. The proof aligns three subintervals near a multiple of $6p$, its half and its third. After the initial few offsets, induction determines each subsequent zero bit.
+
+Second, [Later14](IMark/Research/Later14.lean) and [Later23](IMark/Research/Later23.lean) exclude that tail. In the first game every $[N,6N)$ with $N\ge73$ contains a true zero of residue $0,3$ or $5$ modulo ten. In the second game the corresponding threshold is 65 and the residues are $0,5,9$. The local proofs split into arithmetic cases and force a later exceptional zero. No ultimate period survives.
+
+This is about the win/loss projection. Aperiodicity of the complete Grundy sequence alone would leave open the possibility of a periodic projection. A finite Morse–Hedlund argument in [Stars.diverse](IMark/Stars.lean) shows that at least $L+1$ distinct length-$L$ outcome words start in $[s,3s+7L+12]$ for every $s,L$.
+
+## 8. A path formulation for the second game
+
+Write $H$ for the true zero blocker. In [Turns.lean](IMark/Research/Turns.lean), expanding two levels of the Boolean recurrence for subtractions 2 and 3 gives, after warm-up,
+
+$$
+P(t)=\neg H(t)\land\big(P(t-5)
+  \lor (H(t-2)\land H(t-3))
+  \lor (H(t-3)\land P(t-4))
+  \lor (H(t-2)\land P(t-6))\big).
+$$
+
+The omitted product $P(t-4)\land P(t-6)$ is impossible because those positions differ by two. In the directed graph on heap indices, every destination must have $H(t)=0$. From $s$ one may go to $s+5$ freely, to $s+4$ if $H(s+1)=1$, or to $s+6$ if $H(s+4)=1$.
+
+[Rank.Turns.no_bound_iff_paths23](IMark/Research/TurnsGame.lean) says that **no uniform bound exists exactly when there are paths of arbitrarily large span starting at $s\ge2$ and ending at a true nonzero position**. Any single such path from $s$ to $t$ forces $c\ge t-s+3$. The start itself can be a blocker, since a seed there may still be assigned zero. This distinction matters for the million-step example.
+
+The [exact score](IMark/Research/TurnsExact.lean) accounts for a possible final error of the opposite sign. Let $h(t)$ be the largest $t-s+3$ among paths to a true nonzero $t$ from $s\ge2$, with zero for an empty set. At a true zero $t$, also allow $h(t-d)+d$ for $d\in\{2,3\}$ whenever $t\ge d$ and $h(t-d)>0$. Call the resulting maximum $J(t)$. Then $S_0(c)$ holds **if and only if** $J(t)\le c$ at every heap. [The million-step example](IMark/Research/TurnsExample.lean) gives a path from $3{,}837{,}374{,}546$ to $3{,}838{,}520{,}983$ and proves this is the earliest possible source $s\ge2$ at that destination. The score there is exactly $1{,}146{,}440$.
+
+## 9. Further tests on the true outcome word
+
+These are **pointwise** tests. They separate eventual permanent disagreement from arbitrarily long finite waits.
+
+* In the first game let $A(k)$ count true zeros in $[5k-1,15k-1)$ for $k\ge1$. [Balance](IMark/Research/Transfer14Balance.lean) proves pointwise convergence exactly when $A(k+1)<A(k)+4$ for arbitrarily large $k$. In fact failure is equivalent to an eventual identity $A(k)=4k-2r$ for some fixed integer $r>0$. If $n\ge252$ and $5n$ is zero but $5n-5$ is nonzero, at least one of the 30 tests at $k=\lfloor n/d\rfloor+j$, with $d\in\{3,6,9,12,18,36\}$ and $-2\le j\le2$, has the strict inequality.
+* In the second game count the zeros in the five heaps $[5n-1,5n+3]$. [RaySupport](IMark/Research/RaySupport.lean) proves pointwise convergence exactly when this count is less than two for arbitrarily large $n$ **outside** the residues $26,0,1,2,4,6$ modulo 27. A zero at $5m$ with $m\ge1440$ forces such a witness between $\lfloor m/72\rfloor-20$ and $6m+7$.
+* In either game a last true zero $L$ divisible by five, **if it exists**, makes $3L$ the last division blocker divisible by five. The [frontier theorem](IMark/Research/SparseFrontier.lean) locates the first start with a permanent split by scanning short reset tests up to $3L+1-v$. From each later start the surviving zero histories belong to just two classes. [RayAutomatic](IMark/Research/RayAutomatic.lean) proves that under this same hypothesis the outcome word is automatic exactly in bases $3^k$ with $k\ge1$. No such $L$ has been established.
+
+## Scope
+
+The local tests, tables and bounds have Lean proofs. The statements with antecedents such as existence of arbitrarily deep empty grids, a correct finite automaton, or absence of late zero-valued multiples of five retain those antecedents. The public [source comparison](PRIOR-ART.md) explains overlaps with earlier work. No claim of priority or peer review is made.

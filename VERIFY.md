@@ -1,65 +1,64 @@
-# Reproducing the checks
+# Reproducing the Lean checks
 
-Use the exact version pinned in [lean-toolchain](lean-toolchain). The project needs Lean 4.37.1, its standard library and Lake, all in the same distribution. There is no Mathlib download. The compiler extension in [Generate.lean](IMark/Generate.lean) computes candidate numerals for the finite witnesses. The proofs check those numerals with `decide +kernel`.
+Use Lean **4.37.1**, the version in [lean-toolchain](lean-toolchain). Lake and the standard library come with Lean. There is no Mathlib dependency. The repository includes every finite proof certificate required by the build.
 
-## Build from a fresh checkout
+## Fresh checkout
 
-With [elan](https://lean-lang.org/install/) available, run these commands in PowerShell 7. The first two commands are only for a new checkout.
+With [elan](https://lean-lang.org/install/) installed, run the following in PowerShell 7. The second command enters the new directory. All subsequent commands assume the repository root.
 
 ```powershell
 git clone https://github.com/Four-way-Xeon/imark-convergence-lean.git
 Set-Location -LiteralPath '.\imark-convergence-lean'
+.\Check.ps1 -Replay -Test -Div235
+```
+
+[Check.ps1](Check.ps1) builds the project, checks the headline theorems and runs the requested optional checks. It respects an existing `LEAN_NUM_THREADS` setting. Otherwise it uses three Lean worker threads for this run and restores the environment on exit. A first build can take a while, especially the finite searches, sparse examples and resolution certificates. Keep the `.lake` directory to reuse the results. If RAM is scarce, use `-Threads 1`.
+
+Equivalently, run the steps separately. The setting below lasts only in the current PowerShell session.
+
+```powershell
+$env:LEAN_NUM_THREADS = '3'
 lake build
-lake env lean Audit.lean
+lake env lean -DwarningAsError=true Audit.lean
 lake env leanchecker IMark --verbose
-lake env lean --run Demo.lean
 lake env lean --run Tests.lean
 lake env lean --run Demo.lean 235 1000000000000000000
 ```
 
-`lake build` checks the proofs. [Audit.lean](Audit.lean) walks the transitive axiom dependencies of the headline declarations and fails if any are outside `propext`, `Classical.choice` and `Quot.sound`. The aggregate theorem `IMark.table_one` includes all eleven results. `leanchecker` replays the declarations using Lean's own kernel. The demo is optional and is not a proof step.
+* `lake build` elaborates and checks the proofs imported by [IMark.lean](IMark.lean), including [Stars](IMark/Stars.lean) and [Research](IMark/Research.lean).
+* [Audit.lean](Audit.lean) checks transitive axiom dependencies of the named results. It fails on anything outside `propext`, `Classical.choice` and `Quot.sound`. This includes a dependency on `sorryAx`.
+* `leanchecker` replays declarations with Lean's kernel. This step is separate from the axiom audit.
+* [Tests](Tests.lean) and the [demo](Demo.lean) exercise executable algorithms from the earlier results. They are optional. The example with divisors 2, 3 and 5 concerns subtraction by one.
 
-The [game](IMark/Game.lean), [seed convention](IMark/Classification.lean), [two-subtraction rules](IMark/PairFormula.lean) and [legal pairs](IMark/PairSync.lean) are the definitions to examine when checking mathematical scope. For the off-by-one convention see `PaperBound.tail` and `sharp_of_witness`.
+## What the finite computations establish
 
-## Cross-check an export
+Read [LongGame](IMark/LongGame.lean) first. In the convergence definition the two subtraction followers use guessed values, division followers use true values, and the initial history has length `v`. `PaperBound.tail` justifies the inclusive lower endpoint `a+c`. [Stars](IMark/Stars.lean) collects conclusions on both starred rows. In particular, the two `lower` theorems require a purported uniform bound as a hypothesis. The [earlier definition](IMark/Game.lean), [one-step seed convention](IMark/Classification.lean), [pair rules](IMark/PairFormula.lean) and [legal pairs](IMark/PairSync.lean) cover the other rows of the table.
 
-The following optional check uses PowerShell 7.4 or newer, where redirecting native output preserves the byte stream. Run it from the project root after the build. The export is a derived file under the ignored `.lake` directory. The bundled executables may vary across platforms.
+* [Generate](IMark/Generate.lean) and [SparseGenerate](IMark/Research/SparseGenerate.lean) produce witness data. Theorems establish the relation between a successful computation and the game, including the treatment of large offsets in the [sparse checker](IMark/Research/Sparse.lean). Closed checks use kernel reduction.
+* For local impossibility claims a Boolean satisfiability solver helped find refutations. [Transfer14Check](IMark/Research/Transfer14Check.lean) proves soundness of the resolution steps. Files ending in `Book.lean` contain certificates. Separate Lean proofs map possible game histories into the input clauses. No external solver, downloaded data or trusted solver answer is needed to verify the results.
+* The finite tests imply the stated infinite theorems through induction, transfer or other mathematical arguments in Lean. A finite search alone gives no answer about the existence of the two uniform bounds.
 
-```powershell
-$targets = @(
-    'IMark.table_one', 'IMark.grundy_eq', 'IMark.subtract_one',
-    'IMark.two_divisors', 'IMark.three_divisors', 'IMark.classification',
-    'IMark.subtract_coprime', 'IMark.no_coprime_no_convergence',
-    'IMark.Pair.formula', 'IMark.Pair.value_eq', 'IMark.Pair.losing',
-    'IMark.Pair.unique_four', 'IMark.Pair.unrestricted',
-    'IMark.Pair.reply_sound', 'IMark.Pair.reply_none',
-    'IMark.classification_two', 'IMark.Fast.eval_correct',
-    'IMark.Fast.cache_size', 'IMark.fast235',
-    'IMark.other_rows', 'IMark.Long.value_eq'
-)
-lake env leanexport IMark -- @targets > .lake/imark.ndjson
-lake env leanchecker-paranoid --from-export .lake/imark.ndjson
-lake env con-ron --jobs=1 .lake/imark.ndjson
-lake env con-leche .lake/imark.ndjson
-```
+## Optional export checks
 
-To check the same declarations with `nanoda` and a strict axiom list, continue in PowerShell.
+Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all six. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
 
 ```powershell
-@{
-    use_stdin = $false
-    export_file_path = '.lake/imark.ndjson'
-    permitted_axioms = @('propext', 'Classical.choice', 'Quot.sound')
-    unpermitted_axiom_hard_error = $true
-    num_threads = 4
-    nat_extension = $true
-    string_extension = $true
-} | ConvertTo-Json | Set-Content -LiteralPath '.lake/nanoda.json' -Encoding utf8NoBOM
-lake env nanoda_bin .lake/nanoda.json
-$LASTEXITCODE
+.\Check-Exports.ps1 -Group Stars
+.\Check-Exports.ps1 -Group All -Threads 2
 ```
 
-A successful process returns exit code 0. As a negative control, an empty `permitted_axioms` list should make `nanoda` reject the export. Cross-checking an export is useful for verifying proof terms independently of the elaborator. It cannot establish originality or replace review of the definitions.
+| Group | Selected roots |
+|---|---|
+| `Core` | The two transfers from outcome synchronization to full convergence |
+| `Stars` | Uniform and pointwise reset tests, dictionaries, single seeds, long runs |
+| `Outcomes` | Aperiodicity, diversity, exact local times, necessary bounds, scaling lemmas |
+| `Pointwise` | Multiples of five, the one-heap test, linear time cutoffs and failure alternatives |
+| `Families` | Classifications, scaled rules, complexity and entropy results |
+| `Earlier` | Earlier table results, general games, formulas and algorithms |
+
+[Check-Exports.ps1](Check-Exports.ps1) lists the exact roots and writes each export and its configuration under `.lake`. It invokes the four checkers successively and stops at the first nonzero exit code. Nanoda uses the strict three-axiom list. Both `con-leche` and `con-ron` run with `--verified`. The thread argument controls Nanoda and those two tools. The groups can overlap. They cover the selected declarations and their dependencies, not every declaration in the project.
+
+A successful export check provides a further check of proof terms. It cannot establish that the definitions match a paper, decide an unproved hypothesis, or certify priority. See [the mathematical note](STARS.md) and [source comparison](PRIOR-ART.md).
 
 ## Reader's guide
 

@@ -1,0 +1,53 @@
+import IMark.Stars
+import IMark.Research.AmplificationBounds
+import IMark.Research.ComplexityDriverExamples
+import IMark.Research.ComplexityDriverFast
+import IMark.Research.ComplexityDriverSmall
+import IMark.Research.ComplexityGapStars
+import IMark.Research.ComplexityGeneral
+import IMark.Research.Local23
+import IMark.Research.NineSlice23
+import IMark.Research.OddDensity
+import IMark.Research.Orbits
+import IMark.Research.PhaseDensity
+import IMark.Research.RankWeight
+import IMark.Research.RayAutomatic
+import IMark.Research.RayCounts
+import IMark.Research.RaySupport
+import IMark.Research.ResidueBounds
+import IMark.Research.ResidueFamilyResponse
+import IMark.Research.ResidueFamilySingle
+import IMark.Research.Restart23
+import IMark.Research.Seven
+import IMark.Research.SmallOdd
+import IMark.Research.SparseFrontier
+import IMark.Research.Transfer14Balance
+import IMark.Research.TurnsExact
+import IMark.Research.TurnsExample
+import IMark.Research.Waves14
+
+/-!
+# Further results on synchronization, outcomes, and nearby games
+
+The core statements on the two starred games are collected in
+`IMark.Stars`. This module includes the additional generalizations.
+-/
+
+namespace IMark.Long
+
+/-- For the next two odd sums above five, every row can be classified. -/
+theorem seven_nine :
+    (PaperBound 1 6 72 ∧ ∀ c, PaperBound 1 6 c → 72 ≤ c) ∧
+    (PaperBound 2 5 62 ∧ ∀ c, PaperBound 2 5 c → 62 ≤ c) ∧
+    (PaperBound 3 4 56 ∧ ∀ c, PaperBound 3 4 c → 56 ≤ c) ∧
+    (∀ u v, 0 < u → u < v → u+v = 9 → ∀ c, ¬ PaperBound u v c) :=
+  ⟨Seven.sharp16, Seven.sharp25, Seven.sharp34, fun _ _ hu hv hs => Nine.no_bound hu hv hs⟩
+
+/-- A complete classification, including every positive scale k.
+The bound in the coprime case need not be sharp. -/
+theorem ratio_two {k : Nat} (hk : 0 < k) :
+    ((∃ c, PaperBound k (2*k) c) ↔ Nat.Coprime k 6) ∧
+      (Nat.Coprime k 6 → PaperBound k (2*k) (496*k)) :=
+  ⟨Double.classification hk, Double.bound hk⟩
+
+end IMark.Long
