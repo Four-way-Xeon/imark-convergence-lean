@@ -222,6 +222,17 @@ These are **pointwise** tests. They separate eventual permanent disagreement fro
 * A [second count test](IMark/Research/RayBalance.lean) for the second game uses the same $A(k)$ as the first, now counting zeros under subtractions 2 and 3. Pointwise convergence is equivalent to arbitrarily late $k$ with $k\bmod9\ge3$ and $A(k+1)<A(k)+4$. One can additionally demand two zeros in $[5k-1,5k+3]$. Indeed a zero at $5m$ for $m\ge8640$ forces a witness between $\lfloor m/432\rfloor-3$ and $m+3$.
 * In either game a last true zero $L$ divisible by five, **if it exists**, makes $3L$ the last division blocker divisible by five. The [frontier theorem](IMark/Research/SparseFrontier.lean) locates the first start with a permanent split by scanning short reset tests up to $3L+1-v$. From each later start the surviving zero histories belong to just two classes. [RayAutomatic](IMark/Research/RayAutomatic.lean) proves that under this same hypothesis the outcome word is automatic exactly in bases $3^k$ with $k\ge1$. No such $L$ has been established.
 
+## 10. Distribution across scales
+
+Let $P=\{m:G(5m)=0\}$. For either starred game there is a [dichotomy](TERNARY.md). If $P$ is infinite, the limit points of $m/3^k$ for $m\in P$ and $k\to\infty$ contain a nondegenerate interval. In particular an infinite set of isolated ternary rays with only finitely many distinct significand limits would be impossible. The proof uses [17 or 28 dyadic projections](IMark/Research/TernaryStars.lean), the exact alignment of a first occurrence in the first game, and a five-level exclusion with a separate propagation argument in the second.
+
+The [automaticity consequence](IMark/Research/TernaryAutomatic.lean) is quantitative. Under ternary automaticity of the outcome, infinitely many hits force positive lower density among the multiples of five. Neither automaticity nor an infinite set of hits is assumed in the dichotomy.
+
+There are additional necessary conditions for **uniform** convergence. Use the count $A(n)$ of Section 9 for each game.
+
+* For subtractions 1 and 4 suppose $c$ is a uniform bound. Put $s=\lfloor(\max(80,\lfloor(c+1)/5\rfloor)+11)/6\rfloor$. For every $n\ge8$ there are $d\mid5184$ and $dn-4\le k\le d(n+4s)+2$ with $A(k+1)<A(k)+4$. See [Cover.slow](IMark/Research/Transfer14CoverSlow.lean).
+* For subtractions 2 and 3 call $m$ a hit here if $m\bmod9\ge3$, the departing block contains two zeros and $A(m+1)<A(m)+4$. If $c$ is a uniform bound and $4^k>c+35$, every $t>0$ admits a hit $dt+s$ with $36\mid d\mid6^{4k+7}$ and $s\in\{-4,-3,-2,-1,3\}$. For each $w>0$ the number of these hits below $N$ whose residue modulo $36w$ belongs to the same five classes is at least $2\lfloor N/(6w\,6^{4k+7})\rfloor$. See [RayGrid.cover](IMark/Research/RayGrid.lean) and [RayGrid.lower_density](IMark/Research/RayGridDensity.lean).
+
 ## Scope
 
 The local tests, tables and bounds have Lean proofs. The statements with antecedents such as existence of arbitrarily deep empty grids, a correct finite automaton, or absence of late zero-valued multiples of five retain those antecedents. The public [source comparison](PRIOR-ART.md) explains overlaps with earlier work. No claim of priority or peer review is made.

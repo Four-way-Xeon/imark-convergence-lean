@@ -47,4 +47,10 @@ A second OEIS check used all five games with subtraction pairs $(1,4),(2,3),(1,6
 - [Hoffmann](https://arxiv.org/pdf/2005.05907#page=3) gives background on reset words. [Shallit](https://arxiv.org/abs/2310.14252) and [self-verifying predicates](https://arxiv.org/abs/2507.19717) provide precedents for finding and certifying finite automata.
 - [Allouche–Shallit, Theorem 2.2](https://doi.org/10.1017/S1446788713000074) gives a criterion for finite-alphabet digit recurrences. See also [Ding, Theorem 1](https://arxiv.org/pdf/2612.17056#page=8) on contractive recurrences. [Kupin](https://arxiv.org/abs/1201.0171) treats subtraction and rounded-up division with terminal heap one. In i-Mark a division move is permitted only when the heap is exactly divisible.
 
+### Ternary limit points
+
+A follow-up search on 2026-12-31 used the arXiv full-text index and general web search for the game's name, both subtraction pairs, uniform and pointwise convergence, multiples of five, ternary outcomes, leading digits and automatic sequences. I found no earlier proof of the [game-specific dichotomy](TERNARY.md) in the sources checked.
+
+The implication from a limit interval to a density bound for an automatic set has classical antecedents. Compare Cobham's [*Uniform tag sequences*](https://doi.org/10.1007/BF01706087), especially the results on missing digits and zero density, as used by Adamczewski, Drmota and Müllner in [Section 3.2, Lemmas 3.6 and 3.7](https://arxiv.org/pdf/2009.14773#page=6). [TernaryAutomatic](IMark/Research/TernaryAutomatic.lean) proves the needed finite-state statement directly, including a regular grid of accepted extensions. The argument forcing an interval for the actual i-Mark sets uses the two specific subtraction rules and makes no automaticity assumption.
+
 A source search can miss unpublished work and unindexed repositories. No result here should be interpreted as a claim of priority or a prize.

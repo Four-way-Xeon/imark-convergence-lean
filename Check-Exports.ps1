@@ -9,7 +9,7 @@ No programs are installed and no network access is required.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Earlier','All')]
+    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Intervals','Paths','Earlier','All')]
     [string] $Group = 'Core',
     [ValidateRange(1,16)]
     [int] $Threads = 2
@@ -77,6 +77,28 @@ $groups = [ordered]@{
         'IMark.Long.Complexity.PairExample.quadratic',
         'IMark.Long.Complexity.zero_entropy',
         'IMark.Long.Complexity.polynomial_growth'
+    )
+    Intervals = @(
+        'IMark.Long.Stars.pointwise_iff_interior',
+        'IMark.Long.Stars.infinite_iff_interior',
+        'IMark.Long.Stars.finite_iff_nd',
+        'IMark.Long.Stars.failure_iff_automatic_sparse',
+        'IMark.Long.Stars.density_of_automatic',
+        'IMark.Long.Rank.Phase14.Balance.pointwise_iff_slow',
+        'IMark.Long.RayBalance.pointwise_iff_full_slow',
+        'IMark.Long.Rank.Phase14.Cover.slow',
+        'IMark.Long.RayGrid.cover',
+        'IMark.Long.RayGrid.lower_density'
+    )
+    Paths = @(
+        'IMark.Long.Rank.Turns14.no_bound_iff_paths',
+        'IMark.Long.Rank.Turns14.sync_iff_finalScore',
+        'IMark.Long.Rank.Turns14.million_score',
+        'IMark.Long.Rank.Turns14.earliest_source',
+        'IMark.Long.Rank.Turns.no_bound_iff_paths23',
+        'IMark.Long.Rank.Turns.sync_iff_finalScore23',
+        'IMark.Long.Rank.Turns.million_score',
+        'IMark.Long.Rank.Turns.earliest_source'
     )
     Earlier = @(
         'IMark.table_one',
