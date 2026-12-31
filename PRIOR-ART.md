@@ -59,4 +59,8 @@ I also checked the earlier formalizations and searched for i-Mark with odd subtr
 
 The [three additional witnesses](RAYS.md) were found by examining windows near products and quotients of powers of two and three. They concern much larger starting heaps than the earlier finite checks. The precise numerical statements apply at those specified starts. The existence or nonexistence of a uniform bound is a separate question.
 
+### Accuracy, residues and counts
+
+Further arXiv full-text, web and GitHub code searches on 2026-12-31 combined the authors' names and paper identifier with uniform convergence, outcome accuracy, density, multiples of sixty, the two starred pairs and the numerical bounds. I found no matching solution to either starred row or the [game-specific accuracy tests](ACCURACY.md) in the results reviewed. The independently published [Grundy-value-three gap work](https://github.com/1337isnot1337/solved-conjectures/tree/e68cb248dd59feb96c6c278a80d44930f5b14be8/results/imark-grundy-three-gap) concerns another question. A search for the frequency of a particular value is distinct from asking when all predictions agree.
+
 A source search can miss unpublished work and unindexed repositories. No result here should be interpreted as a claim of priority or a prize.

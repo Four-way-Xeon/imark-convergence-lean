@@ -77,9 +77,24 @@ The first three checks and the periodic copies use [reverse unit propagation](IM
 
 A separate [reconstruction](scripts/reproduce-lane.mjs) of the [eight-row certificate data](IMark/Research/LaneData.lean) does not require the solver. Run `node .\scripts\reproduce-lane.mjs` in the same directory.
 
+The following independent reconstructions cover the [comparison counts](IMark/Research/SplitCount.lean), [modulo-six copies](IMark/Research/TwinSix.lean), [four rows](IMark/Research/FourLane.lean), [missing residues](IMark/Research/FlankGap.lean), [half row](IMark/Research/FlankHalf.lean), [neighbour transitions](IMark/Research/Neighbours23LLR.lean) and [weighted ternary test](IMark/Research/OddMass.lean). The first two scripts run without a solver. Each command checks the committed file by default.
+
+```powershell
+node .\scripts\reproduce-four.mjs
+node .\scripts\reproduce-flanks.mjs
+$solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
+foreach ($row in 14,23) {
+    node .\scripts\reproduce-split-count.mjs $solver $row
+    node .\scripts\reproduce-twin-six.mjs $solver $row
+}
+node .\scripts\reproduce-flank-half.mjs $solver
+node .\scripts\reproduce-neighbours.mjs $solver
+node .\scripts\reproduce-odd.mjs $solver
+```
+
 ## Optional export checks
 
-Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all nineteen. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
+Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
 
 ```powershell
 .\Check-Exports.ps1 -Group Stars
@@ -108,6 +123,17 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Thirty` | Steps 5, 10, 15 and 30, including the two smaller projection certificates |
 | `Repetition` | Periods, opposite parity and simultaneous long residue classes |
 | `Squares` | Unbounded weight, aligned windows, mean counts and single offsets |
+| `Accuracy` | Fixed windows, counts of errors, adaptive stopping and uniform versus pointwise rates |
+| `Floor` | Lower density and strict gaps for true and guessed outcomes |
+| `Tiles` | Characterization by 30-heap tiles |
+| `Sixty` | Transfers, ternary interior and counts for multiples of sixty |
+| `Orbit` | Aligned quotient costs, orbital growth and delays at exact centres |
+| `Distribution` | Numerical frequencies and error bounds under pointwise failure |
+| `Colours` | High values and low-valued smooth squares |
+| `Residues` | Four-row and three-row tests, modulus six and selected residue pairs |
+| `Copies` | Opening words on smooth squares, two-window diversity and five consecutive hits |
+| `ProjectionBounds` | Half-scale density and reductions to starts of weight zero or one |
+| `Strips` | Neighbours, missing residues, three rows and a ternary chain |
 | `Earlier` | Earlier table results, general games, formulas and algorithms |
 
 [Check-Exports.ps1](Check-Exports.ps1) lists the exact roots and writes each export and its configuration under `.lake`. It invokes the four checkers successively and stops at the first nonzero exit code. Nanoda uses the strict three-axiom list. Both `con-leche` and `con-ron` run with `--verified`. The thread argument controls Nanoda and those two tools. The groups can overlap and the large certificates can take much longer to cross-check than to build. They cover the selected declarations and their dependencies, not every declaration in the project.

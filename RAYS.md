@@ -86,3 +86,14 @@ The first two paths end at $m-v$, the third at $m-u$. The corresponding legal su
 The script uses integer arithmetic for each absolute heap index. To compute a window ending at $t$, only two shorter quotient windows ending at $\lfloor t/2\rfloor$ and $\lfloor t/3\rfloor$ are needed. A fixed small prefix is computed from heap 0. At larger indices each window starts with all possible seed masks in parallel. Each bit in a machine word represents one mask. A word of all zeros or all ones gives the exact result regardless of the unknown earlier history. If the requested suffix contains any mixed word, the script increases the preceding margin and repeats. It caches certified suffixes, allowing all quotient paths that reach the same endpoint to reuse them.
 
 The search examined windows near products and quotients of powers of two and three. It kept intervals where competing seed states survived across unusually large margins, then tested neighboring multiples and recovered the last disagreement. These observations establish no claim about a maximum length over all starts or about unbounded growth.
+
+### Starting exactly at the anchors
+
+The [aligned calculation](IMark/Research/SparseAlignedRays.lean) for the second row tests $B$ and $3B$ themselves, using the previously checked intervals. The [weight](IMark/Research/OffsetGrid.lean) measures how long a particular step-five obstruction can survive below a heap. It can be small even when the waiting time at that heap is large.
+
+| Start | Weight | Outcome time | Numerical time |
+|---|---:|---:|---:|
+| $B$ | 1 | 945,032 | 945,034 |
+| $3B$ | 0 | 1,625,120 | 1,625,128 |
+
+Both $G(B/2)$ and $G(B/3)$ are zero, and so is $G(3B)$. The two weights displayed in the table suffice individually as tests for uniformity. For any $0<u<v$ with divisors 2 and 3, it is enough to have one shared numerical bound on **all** starts of weight zero, or on **all** starts of weight one. The additional cost is at most $v+3$ or $2v+8$, respectively. In particular, the existence of a numerical waiting bound depending arbitrarily on the weight at the start is equivalent to existence of a uniform constant. See [`bound_iff_weight_function`](IMark/Research/SparseWeightTests.lean).

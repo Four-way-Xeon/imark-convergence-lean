@@ -1,4 +1,4 @@
-# 从单个零分堆到三连和 30 的倍数
+# 从单个零分堆到三连和 60 的倍数
 
 [首页](README.md) · [三进制区间定理](TERNARY.md) · [Lean 三连定理](IMark/Research/TripleInterior.lean) · [30 倍数定理](IMark/Research/Thirty.lean) · [定量计数](IMark/Research/TripleBands.lean)
 
@@ -15,7 +15,7 @@
 3. 有无穷多个三连起点。
 4. 有无穷多个 $m$ 满足 $G(30m)=0$。
 
-第 4 项中的 30 换成 10 或 15 也成立。更强的是，对上面任意一种下标集合，把它的元素分别除以适当的 3 的幂，使比值落入 $[1,3]$，其极限点集要么为空，要么含有一个非退化区间。只要集合无穷大就必属后一种。不同集合对应的区间可以不同。
+第 4 项中的 30 换成 10、15、20 或 60 也成立，见第 5 节。更强的是，对上面任意一种下标集合，把它的元素分别除以适当的 3 的幂，使比值落入 $[1,3]$，其极限点集要么为空，要么含有一个非退化区间。只要集合无穷大就必属后一种。不同集合对应的区间可以不同。
 
 第 1、2 项的等价见 [FiveTest](IMark/Research/FiveTest.lean)。第 3、4 项显然分别蕴含第 2 项。反向证明的难点在于，一个零分 5 倍数不必位于三连中，它附近也不必有零分 30 倍数。证明要到更小的尺度寻找。
 
@@ -86,3 +86,40 @@ $$
 5. 这给出 $K$ 个不同的下标，且都小于 $KW$。取 $K=\lfloor N/W\rfloor$ 即得三连的结论。对第二个目标使用长度 $6N$ 的前缀，每个命中下标都能除以 6，得到不同的 30 倍数下标。
 
 核心证明为 [`Bands.Locates.cover`、`Bands.disjoint`、`Bands.Locates.count`](IMark/Research/TripleBands.lean) 与 [`count_thirty`](IMark/Research/Thirty.lean)。
+
+## 5. 把步长提高到 60
+
+若 $x\ge9504$ 且 $G(30x)=0$，则存在 $1\le d\le2592$ 和 $y$，满足
+
+$$
+G(60y)=0,\qquad \lvert 3x-dy\rvert\le4536.
+$$
+
+当 $x$ 为偶数时直接取 $y=x/2$ 即可。困难在奇数情形。证明用[新的局部检查](IMark/Research/SparseTwelve.lean)在不同尺度上寻找 60 的倍数。因为允许的比例只有有限种、偏移有界，第 3 节的投影论证依然适用。反方向由整除关系立即得到。
+
+因此对 $d=5,10,15,20,30,60$ 中的每一个，**逐点收敛、零分的 $d$ 倍数无穷、这类下标的三进制极限点集含区间**三者等价。见[`pointwise_iff_step60` 和 `pointwise_iff_step60_interior`](IMark/Research/SparseTwelveInterior.lean)。若在 $n\ge24638256$ 已知一个三连，还能直接找到 $G(60y)=0$，其中
+
+$$
+1\le d\le2239488,\qquad
+\lfloor n/d\rfloor-6\le y\le\lfloor n/d\rfloor+7.
+$$
+
+令 $T_d(N)$ 表示 $0\le m<N$ 中满足 $G(dm)=0$ 的下标个数。对任意 $N$，无须假设收敛就有
+
+$$
+T_{30}(\lfloor N/3\rfloor)\le4752+9353T_{60}(N).
+$$
+
+每一个 $y$ 的奇数来源按比例分别计数，合计至多 9,352 个，再加上唯一的偶数来源。若有统一界 $c$，沿用第 4 节的 $W$，可得 $T_{60}(N)\ge\lfloor N/(4677W)\rfloor$。见[计数证明](IMark/Research/SparseTwelveDensity.lean)。
+
+## 6. 统一界还会迫使五连出现
+
+这一节需要更强的统一收敛假设。设
+
+$$
+D=279936\max(15,\lfloor(c-v)/5\rfloor+2)^2 .
+$$
+
+对每个正整数 $x$，都能找到 $s=2^i3^j\le D$，其中 $i\ge1,j\ge2$，以及 $sx-15\le m\le sx+11$，使得从 $m$ 开始有连续五个下标满足 $P$。并且在 $0\le m\le N$ 中至少能选出 $\lfloor\max(N-11,0)/(6D)\rfloor$ 个这样的五连起点，彼此相距至少 10。最后四个下标可以超出 $N$。见 [`five_cover` 与 `five_count`](IMark/Research/Transfer14FrontFive.lean)。
+
+这里的五连是五个连续的**下标**，实际石堆大小分别为 $5m,5m+5,\ldots,5m+20$。尚未无条件证明五连能在任意晚的位置出现。

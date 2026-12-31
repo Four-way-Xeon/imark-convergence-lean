@@ -64,7 +64,7 @@ private def input (s : Spec) (r : Nat) := rule s ⟨r/8/4096,r/8%4096⟩ (r%8)
 
 def check (s : Spec) (hints : List Nat) := UnitProof.check (input s) [([],hints)]
 
-private def truth (s : Spec) (k : Nat) (l : Literal) : Prop :=
+def truth (s : Spec) (k : Nat) (l : Literal) : Prop :=
   if l.positive then value s.u s.v (l.p.atIndex k) = 0
   else value s.u s.v (l.p.atIndex k) ≠ 0
 
@@ -128,12 +128,12 @@ private theorem options_ok (hu : 0 < s.u) (hv : s.u < s.v) (ha : 6 ∣ p.a)
     · simp [options,ht]
 
 private theorem primary (g : Rank.Star s.u s.v)
-    (first : ∀ p c, unit s p = some c → UnitProof.Holds (truth s k) c)
+    (first : t = 1 → ∀ p c, unit s p = some c → UnitProof.Holds (truth s k) c)
     (he : rule s p t = some c) : UnitProof.Holds (truth s k) c := by
   obtain ⟨hu,hv⟩ := g.pos
   unfold rule at he
   split at he
-  · exact first _ _ he
+  · exact first (by assumption) _ _ he
   split at he <;> try contradiction
   rename_i hb
   have hm : s.v ≤ p.atIndex k := by unfold Point.atIndex; omega
@@ -159,6 +159,16 @@ private theorem primary (g : Rank.Star s.u s.v)
     cases he
     exact options_ok hu hv hd hb
   · contradiction
+
+/-- Game clauses alone, independent of any prescribed progressions. -/
+def standard (s : Spec) (p : Point) (t : Nat) :=
+  if t = 1 then none else rule s p t
+
+theorem standard_sound (g : Rank.Star s.u s.v) (he : standard s p t = some c) :
+    UnitProof.Holds (truth s k) c := by
+  unfold standard at he
+  split at he <;> try contradiction
+  exact primary g (fun h => by contradiction) he
 
 theorem sound (g : Rank.Star s.u s.v) (hw : A+1560 ≤ B)
     (root : Bands.Full s.u s.v 1 A B r)
@@ -195,7 +205,7 @@ theorem sound (g : Rank.Star s.u s.v) (hw : A+1560 ≤ B)
       have h := third (216*k+3*p.b) (by omega) (by omega) (by omega) (by omega)
       rwa [show (216*k+3*p.b)/3 = 72*k+p.b by omega] at h
   exact UnitProof.sound (base := input s) (truth := truth s k)
-    (fun _ _ he => primary g initial he)
+    (fun _ _ he => primary g (fun _ => initial) he)
     (by intro l; unfold truth Literal.flip; cases e : l.positive <;> simp_all) ok
 
 end Check

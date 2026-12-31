@@ -1,0 +1,75 @@
+import IMark.Research.FloorPairClause
+
+/-!
+# The first game's score at a 72-heap cut
+
+The rows have denominators 1,2,3,4,6,9,12,18. Each of the 1024
+ten-bit addresses indexes a four-bit entry in the table, low address first.
+-/
+
+namespace IMark.Long.Floor14
+
+def denominator : Nat → Nat
+  | 0 | 1 => 1
+  | 2 | 3 => 2
+  | 4 => 3
+  | 5 => 4
+  | 6 => 6
+  | 7 => 9
+  | 8 => 12
+  | _ => 18
+
+def distance (i : Nat) := if i = 1 then 2 else if i = 3 then 3 else 1
+
+def table (x : Nat) : Nat :=
+  (((0x1111111111081001111111111101110111111111110810311111111111011601114411111126141111401111114610101146111111041971114111111104111111111111110816311111111111011601111111111108163111111111110116011144111111261411114011111146101011461111110419711141111111041111111111111108104111111111110111011111111111081381111111111101160111111011112311111111101511031110110110111111167111011015111116101111111111081651111111111101160111111111110816811111111111011601111114111123161111111015110313001113141111111671110110151111160011111111110811111111111111011101111111111118113111111111110116011104111111241401114311111148101111041111111119711143111111111111111111111128111111111111113116011111111111281131111111111101160111041111112414011143111111461101110411111111197111431111111111211111111111081131111111111131110111111111111813511111111111111601111110111123111111401415114611111103111111111671114314151111161111111111110811311111111111311601111111111118137111111111111116011111111111231611114014151146160111131611111116711143141511111621 : Nat) >>> (4*x)) % 16) % 10
+
+def config : Floor.Diagram :=
+  ⟨1,4,fun d => d != 8,denominator,distance,table⟩
+
+theorem valid : config.Valid := by
+  refine ⟨.inl ⟨rfl,rfl⟩,?_,?_⟩
+  · intro z
+    change table z < 10
+    unfold table
+    exact Nat.mod_lt _ (by decide)
+  decide +kernel
+
+abbrev score := config.score
+
+/-- The tie-breaking grade takes two bits per entry. -/
+def gradeData : Floor.Lookup where
+  width := 9
+  den := fun i => [1,1,2,2,4,6,6,12,12][i]?.getD 1
+  dist := fun i => [1,3,1,2,1,1,3,1,3][i]?.getD 1
+  table := fun x => ((0x55555555555555555555485555264555555559985555195555554a555566465555555555555555555555484555244545555555555555555555555a5655545546555510115511105555555825552655555555199a5596195555554a0655465555555518195599545555555824552445445555111e5552115555555b1b55664255 : Nat) >>> (2*x)) % 4
+
+/-- The low bit represents the most recent predicted outcome. -/
+def seedData : Floor.Lookup where
+  width := 5
+  den := fun i => [1,1,2,3,3][i]?.getD 1
+  dist := fun i => [1,2,4,2,3][i]?.getD 1
+  table := fun x => ((0x2905010000044a00290509 : Nat) >>> (4*x)) % 16
+
+def monitor : Floor.Monitor := ⟨config,gradeData,seedData⟩
+
+theorem ready : monitor.Valid := by
+  refine ⟨valid,?_,?_,?_,?_,?_⟩
+  · unfold Floor.Lookup.Valid
+    decide +kernel
+  · unfold Floor.Lookup.Valid
+    decide +kernel
+  · intro z
+    exact Nat.mod_lt _ (by decide)
+  · decide +kernel
+  · decide +kernel
+
+abbrev grade := gradeData.read config
+abbrev seed := seedData.read config
+
+namespace Local
+
+def input := monitor.input
+
+end Local
+end IMark.Long.Floor14

@@ -307,6 +307,52 @@ The [offset weight](FAMILIES.md#4-additional-tests-for-the-two-open-questions) i
 
 These tests all have the same truth value. It has not been established that any of them holds for the actual games. If one does hold then the full numerical block count is at least $L^2/540^2$ for every length $L$, and the numerical word is nonautomatic in all integer bases greater than one. See the [transfer to arbitrary floor quotients](IMark/Research/GrowthBox.lean) and [the quantitative complexity bound](IMark/Research/GrowthWeight.lean).
 
+## 15. Uniform tests by outcome accuracy
+
+Write $E(a,m)$ for the number of wrong zero bits among the first $m$ heaps of a legal trajectory, counting the $v$ free entries. Let $(W,K)$ be $(108,55)$ or $(36,19)$. The following three statements are equivalent for either row and any fixed cutoff $A$.
+
+1. There is a uniform bound for the full numerical game.
+2. There is a common $N$ such that for every $a\ge A$ and every legal guess, some $1\le m\le N$ satisfies $2E(a,m)\le m$.
+3. The same assertion holds with $WE(a,m)<Km$.
+
+Removing the common upper bound on $m$ in either test gives exactly pointwise convergence. Negating the third statement shows that absence of a uniform bound is equivalent to arbitrarily late legal trials that miss at least $K/W$ of the outcomes on **every** prefix up to any prescribed length. See [AdaptiveAccuracy](IMark/Research/AdaptiveAccuracy.lean) and the [Chinese proof guide](ACCURACY.md).
+
+The [local test](IMark/Research/SplitCount.lean) compares any two trajectories using the same true division values. For a multiple $b$ of $W$ with $b\ge108$ and $a+v\le b$, take the length-$W$ block at $s=b+81$ or $s=b+19$. At most $K-1$ disagreements force permanent outcome agreement from $s+W$. The [comparison model](IMark/Research/SplitCountModel.lean) combines the recurrence, a disagreement in each preceding complete history and a binary counter. The resulting implications use the two checked resolution proofs.
+
+Restarting the **same trajectory** after each successful prefix allows the strict improvements $Km-WE$ to be added. After $K(W-K)+1$ successes the accumulated improvement exceeds that possible on the last incomplete block of a still-separated pair. For half accuracy, stop instead at the first crossing of 22,221 or 3,763 heaps. This gives numerical bounds $N+22713$ and $2N+8209$ at $A=0$. Separate [fixed-prefix and aligned-window tests](IMark/Research/SplitCount.lean) use only the all-zero guess.
+
+## 16. Extreme densities and numerical frequencies
+
+For $Z(a,N)$ the number of true zeros in $[a,a+N)$, both games satisfy
+
+$$
+3N\le10Z(a,N)+144,\qquad 5Z(a,N)\le2N+6.
+$$
+
+Given a uniform bound $c$ and $L=\lceil c/72\rceil$, [Floor14](IMark/Research/Floor14.lean) and [Floor23](IMark/Research/Floor23.lean) give
+
+$$
+6N+\lfloor\max(N-144,0)/(72L)\rfloor\le20Z(a,N)+615.
+$$
+
+The proof assigns a bounded potential to 72-heap cuts. Equality in a strengthened comparison transports an alternative history that disagrees with truth. This cannot persist for $L$ consecutive comparisons under the uniform hypothesis.
+
+The lower endpoint $3/10$ can be approached on arbitrarily long intervals if and only if arbitrarily many consecutive [30-heap tiles](IMark/Research/TilesClause.lean) occur from a multiple of six. All six offsets divisible by five are zero. In game one add offset 13 and one from each of $\{3,7\}$ and $\{22,23\}$. In game two add 19, 29 and one of $\{9,11\}$. Only these nine offsets in a tile are zero. A [half-scale consequence](IMark/Research/HalfTiles.lean) couples arbitrarily long intervals of density exactly $3/10$ starting at $2x$ to intervals starting at $x$ with at least 276 or 282 zeros per aligned 720 heaps. See the [detailed count statements](COUNTS.md).
+
+If pointwise convergence fails, [GrowthFrequency](IMark/Research/GrowthFrequency.lean) fixes the frequencies of values 0, 1, 2 and all higher values at $24/60,19/60,17/60,0$. In every interval of $N\le2^k$ heaps the absolute count errors are $O((k+1)^2)$ uniformly in its location, with $O(k+1)$ for 0 and 4. Under a uniform bound, values at least three instead have [positive lower density](IMark/Research/GrowthColour.lean). Unbounded weight is equivalent to [arbitrarily large smooth squares](IMark/Research/GrowthThree.lean) with every value at distance at most 28 from every cell at most two. In that case any fixed radius can replace 28 in the construction.
+
+## 17. Additional restrictions on the actual word
+
+**Multiples of sixty.** For every $d$ with $5\mid d\mid60$, pointwise convergence is equivalent to both arbitrarily late zeros on multiples of $d$ and ternary interior for the corresponding multipliers. The [local transfer](IMark/Research/SparseTwelve.lean) sends $G(30x)=0$, $x\ge9504$, to $G(60y)=0$ with $1\le d\le2592$ and $\lvert3x-dy\rvert\le4536$. The [prefix counts](IMark/Research/SparseTwelveDensity.lean) and [five consecutive hits](IMark/Research/Transfer14FrontFive.lean) are described in [MARKS](MARKS.md).
+
+**Reading the start.** Assuming a uniform bound $c$, each word of $c+311$ consecutive outcomes starting at $a\ge200000$ determines $a\bmod6$ in either game. Thus any shift $p$ not divisible by six gives at least $\lfloor N/(c+311)\rfloor$ mismatches on the next $N$ comparisons. See [TwinSix](IMark/Research/TwinSix.lean).
+
+**Missing residues.** Under the same hypothesis let $D=c+257$ or $c+73$. For every residue $r$, every length-$D$ interval has a zero in the pair $r\pm(3-u)$ modulo five. For every prescribed two residues there are at least $\lfloor N/D\rfloor$ zeros outside them in every interval of length $N$. See [FlankCounts](IMark/Research/FlankCounts.lean). The eight-row obstruction of Section 13 can be reduced to just $d=1,2,3$ with arbitrary projected residues. In this case [FlankTriple](IMark/Research/FlankTriple.lean) gives $B<A+6c+1542$ or $B<A+6c+900$. A [one-directional version](IMark/Research/OddMassBound.lean) for the second game uses a different hypothesis on a chain of scales related by powers of three.
+
+**Aligned centres.** For $6^k\mid n$ and $w(n)+2\le2^{k+1}$, [the exact projected cost](IMark/Research/SparseAligned.lean) $2w(n)+2$ is the minimum of $2^i(3^j+1)$ over $n=2^i3^j y$ with $i+j\le k$ and $G(y)=0$. For every fixed positive $T$, sub-square-root growth $w(n)=o(\sqrt n)$ implies arbitrarily large $i,j$ simultaneously with $G(T2^i3^j)=0$. In particular [uniform convergence implies this growth condition, which implies pointwise convergence](IMark/Research/SparseAlignedBridge.lean). Uniform bounds restricted to starts of weight zero or of weight one already suffice for uniformity. See [the exact examples](RAYS.md#starting-exactly-at-the-anchors).
+
+**Neighbours for the second game.** For positive $x$ divisible by $6^k$, suppose all $x/(2^i3^j)$ with $i+j\le k$ have a zero one step to their right. Existence of such triangles of arbitrary depth is equivalent to [simultaneous copies of arbitrarily long opening words](IMark/Research/Neighbours23Square.lean) at the positive offsets after the cells of smooth squares. It would imply [pointwise convergence](IMark/Research/Neighbours23Return.lean). With both subtraction followers nonzero throughout a square, [a dichotomy](IMark/Research/Neighbours23Reduce.lean) yields either triangles with left hits or a mixture with isolated left rows. The latter yields [repeated right words with different centre bits](IMark/Research/Neighbours23Horizontal.lean). These are implications about configurations whose unlimited occurrence is open here.
+
 ## Scope
 
 The local tests, tables and bounds have Lean proofs. The statements with antecedents such as existence of arbitrarily deep empty grids, a correct finite automaton, or absence of late zero-valued multiples of five retain those antecedents. The public [source comparison](PRIOR-ART.md) explains overlaps with earlier work. No claim of priority or peer review is made.
