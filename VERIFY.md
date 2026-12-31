@@ -60,10 +60,11 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 
 A successful export check provides a further check of proof terms. It cannot establish that the definitions match a paper, decide an unproved hypothesis, or certify priority. See [the mathematical note](STARS.md) and [source comparison](PRIOR-ART.md).
 
-## Reader's guide
+## Reader's guides
 
-The [Chinese PDF](paper/guide.zh.pdf) is optional. Its [source](paper/guide.zh.typ) uses Typst 0.15.1 and the Noto Sans SC font. The proof does not depend on these tools. From the repository root, compile it with the following command.
+The [Chinese guide to the stars](paper/stars.zh.pdf) and the [earlier table guide](paper/guide.zh.pdf) are optional. Both use Typst 0.15.1 and the Noto Sans SC font. The proofs do not depend on them. Compile their [new](paper/stars.zh.typ) and [earlier](paper/guide.zh.typ) sources from the repository root.
 
 ```powershell
+typst compile --root . --creation-timestamp 1798675200 paper/stars.zh.typ paper/stars.zh.pdf
 typst compile --root . --creation-timestamp 1798675200 paper/guide.zh.typ paper/guide.zh.pdf
 ```

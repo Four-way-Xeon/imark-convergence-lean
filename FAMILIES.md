@@ -73,4 +73,12 @@ $$
 
 [RankWeight](IMark/Research/RankWeight.lean) proves that pointwise convergence is equivalent to $W(n)=o(n)$. If it fails and $L$ is the last zero on a multiple of five, then $W(n)/n$ tends to $1/(2L)$ along multiples of five and to zero off that progression. The weight is a lower-bound device. Sublinear weight alone does not supply a uniform upper bound on waiting times.
 
+For every multiple of five and eventually for all other heaps there is an [exact minimum formula](IMark/Research/RankWeightExact.lean)
+
+$
+2W(n)+2=\min_{n=2^i3^j m+5t,\ G(m)=0}\big(2^i(3^j+1)+2t\big),
+$
+
+where the variables are nonnegative integers. Under the last-zero hypothesis above, [ramp](IMark/Research/RankWeightRamps.lean) gives $2W(3^kL+5t)+1=3^k+2t$ whenever $2t(t+L)\le3^k$.
+
 [PhaseDensity](IMark/Research/PhaseDensity.lean) proves a rigidity statement. In either starred game the loss $4n-5\#\{m\in[n,3n):G(m)=0\}$ is bounded above for all large $n$ exactly when the number of disagreements with the pattern $m\bmod 5\in\{u,v\}$ on those same intervals is bounded by a constant. Either condition rules out a uniform bound. For further tests involving true zero counts, see [the note on the two stars](STARS.md#9-further-tests-on-the-true-outcome-word).

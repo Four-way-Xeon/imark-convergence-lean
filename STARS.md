@@ -184,7 +184,19 @@ Second, [Later14](IMark/Research/Later14.lean) and [Later23](IMark/Research/Late
 
 This is about the win/loss projection. Aperiodicity of the complete Grundy sequence alone would leave open the possibility of a periodic projection. A finite Morse–Hedlund argument in [Stars.diverse](IMark/Stars.lean) shows that at least $L+1$ distinct length-$L$ outcome words start in $[s,3s+7L+12]$ for every $s,L$.
 
-## 8. A path formulation for the second game
+## 8. Paths that transmit a single bit
+
+In either game, a path from $s\ge v-1$ to $t$ transmits a guessed zero placed at the last seed $s$ to a forced zero at $t$. Only paths ending at **true nonzeros** witness an error. The existence of such paths of arbitrarily large span $t-s$ is equivalent to the failure of uniform convergence. The edges differ between the games.
+
+### Subtractions 1 and 4
+
+For $1\le t-s\le57$, try all eight binary histories ending in a zero-valued heap at $s$ and read $H(s+1),\ldots,H(t)$. Draw an edge if all eight trials force the zero bit at $t$. Transitivity is immediate. The [backward search](IMark/Research/Turns14Check.lean) and [ancestry proof](IMark/Research/Turns14.lean) show why these short edges suffice to trace a late error back to the vicinity of its seed.
+
+Let $h(t)$ be four plus the maximum span of a path from some $s\ge3$ to a true nonzero $t$, with zero for the empty set. A [uniform bound](IMark/Research/Turns14Height.lean) $c$ implies $h(t)\le c$ everywhere. A cap $h(t)\le c$ gives full convergence by $c+562$. At $t=492{,}988{,}956{,}761{,}360$ the [earliest possible source](IMark/Research/Turns14Example.lean) is $492{,}988{,}955{,}489{,}613$ and the score is exactly $1{,}271{,}751$.
+
+An [exact version](IMark/Research/Turns14Exact.lean) admits a short initial piece of the all-zero guess using at most 65 blocking letters before applying the edges. It also checks for a final missed zero one or four steps beyond an extra zero. The resulting `finalScore` is at most $c$ everywhere if and only if $S_0(c)$ holds.
+
+### Subtractions 2 and 3
 
 Write $H$ for the true zero blocker. In [Turns.lean](IMark/Research/Turns.lean), expanding two levels of the Boolean recurrence for subtractions 2 and 3 gives, after warm-up,
 
@@ -207,6 +219,7 @@ These are **pointwise** tests. They separate eventual permanent disagreement fro
 
 * In the first game let $A(k)$ count true zeros in $[5k-1,15k-1)$ for $k\ge1$. [Balance](IMark/Research/Transfer14Balance.lean) proves pointwise convergence exactly when $A(k+1)<A(k)+4$ for arbitrarily large $k$. In fact failure is equivalent to an eventual identity $A(k)=4k-2r$ for some fixed integer $r>0$. If $n\ge252$ and $5n$ is zero but $5n-5$ is nonzero, at least one of the 30 tests at $k=\lfloor n/d\rfloor+j$, with $d\in\{3,6,9,12,18,36\}$ and $-2\le j\le2$, has the strict inequality.
 * In the second game count the zeros in the five heaps $[5n-1,5n+3]$. [RaySupport](IMark/Research/RaySupport.lean) proves pointwise convergence exactly when this count is less than two for arbitrarily large $n$ **outside** the residues $26,0,1,2,4,6$ modulo 27. A zero at $5m$ with $m\ge1440$ forces such a witness between $\lfloor m/72\rfloor-20$ and $6m+7$.
+* A [second count test](IMark/Research/RayBalance.lean) for the second game uses the same $A(k)$ as the first, now counting zeros under subtractions 2 and 3. Pointwise convergence is equivalent to arbitrarily late $k$ with $k\bmod9\ge3$ and $A(k+1)<A(k)+4$. One can additionally demand two zeros in $[5k-1,5k+3]$. Indeed a zero at $5m$ for $m\ge8640$ forces a witness between $\lfloor m/432\rfloor-3$ and $m+3$.
 * In either game a last true zero $L$ divisible by five, **if it exists**, makes $3L$ the last division blocker divisible by five. The [frontier theorem](IMark/Research/SparseFrontier.lean) locates the first start with a permanent split by scanning short reset tests up to $3L+1-v$. From each later start the surviving zero histories belong to just two classes. [RayAutomatic](IMark/Research/RayAutomatic.lean) proves that under this same hypothesis the outcome word is automatic exactly in bases $3^k$ with $k\ge1$. No such $L$ has been established.
 
 ## Scope

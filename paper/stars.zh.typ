@@ -1,0 +1,301 @@
+// Typst 0.15.1, Noto Sans SC. No external packages.
+#let repo = "https://github.com/Four-way-Xeon/imark-convergence-lean"
+#let src(file) = repo + "/blob/main/" + file
+#let paper = "https://arxiv.org/pdf/2503.23196"
+#let ink = rgb("#152d40")
+#let dim = rgb("#526577")
+#let mark = rgb("#007367")
+#let hot = rgb("#b43c18")
+#let paperblue = rgb("#eff4f8")
+#let cool = rgb("#e3f5ee")
+#let warm = rgb("#fff0e5")
+#let linegray = rgb("#d7e0e6")
+#let mono = "DejaVu Sans Mono"
+#set document(title: "起点只差一格，错误多走百万步", author: "Four-way-Xeon · AI 辅助研究记录",
+  description: "i-Mark 表 1 的两条星号记录、同步判据与无限族分类。")
+#set text(font: ("Noto Sans SC", "Libertinus Serif"), weight: 420, size: 11.4pt, fill: ink, lang: "zh")
+#set par(leading: 0.78em, spacing: 0.88em, justify: true)
+#set page(width: 154mm, height: 199mm, margin: (x: 14mm, top: 18mm, bottom: 17mm),
+  header: [
+    #set text(size: 8.2pt, weight: 620, fill: dim)
+    #link(repo)[#text(fill: mark)[i-Mark]　 /　表 1 的两颗星]
+    #h(1fr)#text(font: mono, size: 8pt)[LEAN 4.37.1]
+    #v(3pt)#line(length: 100%, stroke: .6pt + linegray)
+  ],
+  footer: context [
+    #line(length: 100%, stroke: .6pt + linegray)
+    #v(1pt)
+    #set text(size: 8pt, fill: dim)
+    #link(repo)[Four-way-Xeon　/　imark-convergence-lean]
+    #h(1fr)#text(fill: mark, weight: 650)[#counter(page).display("01")　/　08]
+  ])
+#show link: set text(fill: mark)
+#show strong: set text(weight: 720)
+#let head(label, title) = [
+  #text(fill: mark, weight: 650, size: 9.5pt, tracking: .04em)[#label]
+  #v(2pt)
+  #block(width: 100%)[#text(weight: 750, size: 20pt, tracking: -.03em)[#title]]
+  #v(7pt)
+]
+#let sub(title) = block(above: 13pt, below: 6pt, text(weight: 680, size: 13pt, title))
+#let note(body, color: mark, bg: cool) = block(width: 100%, fill: bg,
+  stroke: (left: 2.2pt + color), inset: (x: 10pt, y: 8pt))[
+  #set par(leading: .64em)
+  #body
+]
+#let small(body) = text(size: 8.4pt, fill: dim, body)
+#let source(file, decl) = block(above: 8pt, below: 1pt)[
+  #text(size: 8.3pt, fill: dim)[查看证明　]#link(src(file))[
+    #text(font: mono, size: 8pt)[#decl]
+  ]
+]
+#let gridfill(x,y) = if y == 0 {ink} else if calc.even(y) {paperblue} else {white}
+#let heads(..cells) = cells.pos().map(c => text(fill: white, weight: 600, c))
+#let stat(num, body) = [
+  #text(size: 21pt, fill: mark, weight: 710)[#num] \
+  #text(size: 8.5pt, fill: dim)[#body]
+]
+
+
+#let ref(file, decl) = source("IMark/Research/" + file + ".lean", decl)
+#let words = src("WORDS.md")
+#let mt(..args) = block(width: 100%)[
+  #set text(size: 9.6pt)
+  #table(align: center + horizon, stroke: none, inset: (x: 3pt, y: 5pt),
+    fill: gridfill, ..args)
+]
+
+#head[01　表 1 的两个星号][起点只差一格，错误多走百万步]
+
+猜一段石堆的胜负，再照规则向后算。只把起点向右挪一格，原来几步就能纠正的错误，竟然会一路传到一百万步之外。
+
+#v(5pt)
+#grid(columns: (1fr,1fr), gutter: 7pt,
+  block(fill: cool, inset: 9pt, width: 100%)[
+    #small[减 1 或 4　／　前一起点只需 21 步] \
+    #stat[1,271,751][新起点的精确胜负纠正时间]
+  ],
+  block(fill: paperblue, inset: 9pt, width: 100%)[
+    #small[减 2 或 3　／　前一起点只需 3 步] \
+    #stat[1,146,440][新起点的精确胜负纠正时间]
+  ])
+#sub[这两个数回答了哪个问题？]
+
+固定起点 $a$，让所有人随意填写合法初值。从第 $T(a)$ 步起，大家对每个石堆的胜负永远一致。取满足这个条件的最小步数，就得到上面比较的量。起点本身算第 0 步。
+
+#mt(columns: (1fr,2.5fr,2.5fr),
+  ..heads([减法], [起点 $a$], [最后可能猜错胜负的石堆]),
+  [1、4], [492,988,955,489,610], [492,988,956,761,360],
+  [2、3], [3,837,374,544], [3,838,520,983])
+
+#note(color: hot, bg: warm)[
+  *原问题还多了两个要求。* 要对所有起点共用同一上界，还要恢复完整分值。目前两个游戏的统一上界是否存在，都未判定。上面的数字给出了任何这种上界都必须达到的下限。
+]
+
+#small[问题来自 #link(paper + "#page=8")[Nivasch 与 Rubinstein 的论文表 1]。本讲义配有可点击的 Lean 证明。]
+#source("IMark/Stars.lean", "Stars.lower14  /  Stars.lower23  /  Stars.exact_times")
+
+#pagebreak()
+#head[02　亲手算一次][胜负先纠正，分值还会错]
+
+两人轮流走。每次按所选规则拿走一些石子，或者把石子数除以 2 或 3，要求整除。轮到自己无路可走就输。给每堆打分时，先列出一步能到达的所有分值，取其中缺少的最小非负整数，记作 $G(n)$。零分意味着先手必败。
+
+#sub[从 14 颗开始，允许拿走 2 或 3 颗]
+
+先猜 14、15、16 这三堆都是 0。每个猜数必须在 0 和该堆合法走法数之间。以后，做减法时读自己写的数，做除法时始终查真实分值。
+
+#block(width: 100%)[
+  #set text(size: 8.5pt)
+  #let row(s) = s.clusters().map(t => [#t])
+  #table(columns: (1.7fr,) + (1fr,)*14, align: center + horizon, stroke: none,
+    inset: (x: 0pt, y: 5.5pt),
+    fill: (x,y) => if y == 0 {ink} else if x == 0 {paperblue} else if x <= 3 {warm} else if x == 7 or x == 11 {rgb("#fbe6da")} else if x >= 12 {cool},
+    ..heads([堆数], ..range(14,28).map(i => [#i])),
+    [真实], ..row("22001130213001"),
+    [猜测], ..row("00011200112001"))
+]
+
+#small[浅橙色是三格初值。另两处橙色标出最后一次胜负错误、最后一次分值错误。]
+
+*17 颗时*，不能整除。减法能读到的两个猜数都是 0，于是填 1。真实的两个分值都是 2，应填 0。
+
+*20 颗时*，猜成 0，真实是 3。此后胜负一直正确。到 24 颗，猜成 2，真实是 3，两边都判断先手能赢。
+
+#note[到了 25、26、27 颗，连续三格的分值都相同。再往后，减法能读到的值一致，除法查的是同一份真值，所以再也不会分开。]
+
+#small[小例子只比较了一种猜法。要证明统一界，需要同时控制每个起点的每种合法猜法。]
+#source("IMark/LongGame.lean", "Follows  /  Legal  /  PaperBound.tail")
+
+#pagebreak()
+#head[03　挪动起点的代价][一格初值怎样留下百万步痕迹]
+
+记较大的减法步长为 $v$。从 $a-1$ 开始，允许填写的最后一格是 $a+v-2$。从 $a$ 开始，填写范围恰好多覆盖了右边那一格。
+
+#block(fill: paperblue, inset: 8pt, width: 100%)[
+  #set text(size: 9.5pt)
+  #let seed = [自填]
+  #table(columns: (1.45fr, 1fr, 1fr, 1fr, 1.4fr, 1fr), stroke: none,
+    align: center + horizon, inset: 4pt,
+    fill: (x,y) => if x == 4 and y == 1 {cool} else if x == 4 and y == 2 {warm},
+    [减 2、3], [$a-1$], [$a$], [$a+1$], [$a+2$], [$a+3$],
+    [早一格], seed, seed, seed, [*必非零*], [递推],
+    [晚一格], [—], seed, seed, [#text(fill: hot)[*自填*]], [递推])
+]
+在第 1 页的两个例子里，$a+v-1$ 都能通过除法走到零分。因此，如果这一格靠递推算，它一定非零。把它纳入初值后，填零也是合法的。
+
+#sub[末尾的分歧精确地记住了这一格]
+
+令 $f$ 为任一猜测轨迹，$t=a+T(a)-1$。两例都满足
+
+$ f(t) = 0 quad arrow.l.r.long quad f(a+v-1) = 0. $
+
+两处的真实分值都非零。如果最后一格填了零，从百万步以后的胜负上，仍能读出这一次错误。再往后一步，所有人的胜负预测都永远相同。
+
+#note[*连续挪动起点也有规律。* 在这次跳跃之后，起点再向右移动 $j$ 格，纠正时间恰好减少 $j$ 步。第一组可连续取 $0 <= j <= 1 271 715$，第二组可取 $0 <= j <= 1 146 412$。]
+
+#ref("SparseBounds", "Sparse.adjacent14  /  Sparse.adjacent23")
+#ref("SparseIntervals", "Sparse.interval14  /  Sparse.interval23")
+
+#pagebreak()
+#head[04　缩小问题][只猜一种初值，只看一位信息]
+
+把每个分值压缩成一位。$P(m)=1$ 表示轨迹在 $m$ 猜零分。再从真实分值生成输入 $H(m)$。如果能从 $m$ 通过一次合法除法走到零分，就写 1，否则写 0。对于减法步长 $u$ 和 $v$，每次更新只看三项。
+
+#block(fill: paperblue, inset: 8pt, width: 100%)[
+  #set align(center)
+  #grid(columns: (1fr,1fr,1fr), row-gutter: 6pt,
+    [$P(m-u)$], [$P(m-v)$], [$H(m)$],
+    [#small[短减法]], [#small[长减法]], [#small[除法真值]])
+  #v(3pt)
+  #text(weight: 680, fill: mark)[三个输入全是 0 时输出 1，其他情况都输出 0。]
+]
+
+#sub[一条等价定理]
+
+能否找到一个数 $c$，使得对所有起点，从第 $c$ 步起，*初值全部填零* 的轨迹都判断对胜负？Lean 证明，这个问题与原论文的完整分值统一收敛问题有相同答案。
+
+#mt(columns: (1.1fr,2fr,1.6fr),
+  ..heads([减法], [若全零猜法按时猜对胜负], [完整分值最迟纠正]),
+  [1、4], [从第 $c$ 步起], [$c+493$],
+  [2、3], [从第 $c$ 步起], [$2c+685$])
+
+*从一位到所有分值。* 知道零分位置后，再标记哪些位置等于 1，继续向上。因为合法走法至多四种，分值最多为 4。局部反证限制了第 1 层的错误可以怎样延续，随后一个有限检查排除了高分错误的长距离传播。
+
+#note[反过来，若完整分值在 $c$ 步内必然纠正，全零猜法也一定在 $c$ 步内猜对胜负。这个方向不增加步数。]
+#source("IMark/Stars.lean", "Stars.one_guess  /  Stars.from_guess14  /  Stars.from_guess23")
+#pagebreak()
+#head[05　一段真实输入][17 位足以重置，等待却很长]
+
+更新胜负时，只需保留最近 $v$ 格。两份历史即使长得不同，只要对今后任何输入都给出一样的输出，就把它们归为同一个状态。一段输入把所有允许的状态汇成一个，就称它为 *重置词*。
+
+#sub[把石堆编号变成一串数字]
+
+在减 2 或 3 的游戏里，检查 24,204 到 24,220 这 17 堆。只有下图的四处能通过除法走到零分。下排给出相对第一堆的偏移量。
+
+#block(width: 100%, fill: paperblue, inset: (x: 5pt, y: 8pt))[
+  #set align(center)
+  #grid(columns: (1fr,)*17, row-gutter: 4pt, align: center,
+    ..range(17).map(i => if i in (0,4,14,16) {
+      text(fill: hot, weight: 750, [1])
+    } else { text(fill: dim, [0]) }),
+    ..range(17).map(i => text(size: 8pt, fill: dim, [#i])))
+]
+四处的堆数除以 5，余数依次是 4、3、3、0。合并相邻重复项得到 4、3、0。相邻两项相减再取模 5，得到 $(4,2)$，恰好是能让这组游戏重置的四种相邻差值对之一。
+
+#mt(columns: (1.05fr,1.3fr,1.4fr,1.2fr),
+  ..heads([减法], [稳定状态数], [最小重置词数], [最长词]),
+  [1、4], [7], [39], [33 位],
+  [2、3], [5], [13], [17 位])
+
+#note[“最小”指删去前后若干位之后，剩下的任何更短连续片段都不能重置。两份清单中的每个词都在真实输入里出现过。]
+
+*词很短，等待可以很长。* 第二组中，连续 1,146,436 次更新都未完整出现清单中的任何词。统一界存在，当且仅当有一个固定长度 $L$，让每段长度为 $L$ 的更新都完整包含本组的某个词。
+
+#small[#link(words)[查看全部 52 个词与对应堆数]　·　#link(src("IMark/Research/Dictionaries.lean"))[查看两个方向的证明]]
+
+#pagebreak()
+#head[06　换一个角度][把错误的传播画成路径]
+
+从石堆 $s$ 到石堆 $t$ 画一条箭头，表示在 $s$ 填零会迫使 $t$ 也填零。把这些箭头首尾相接，就能追踪一格初值能影响多远。最后要落在 *真实分值非零* 的位置，才看得见错误。
+
+#sub[减 2 或 3 时，只有三种箭头]
+
+每条边都要求终点 $t$ 的除法输入 $H(t)=0$。以下列出额外条件。
+
+#mt(columns: (1fr,1.5fr),
+  ..heads([从 $s$ 走向], [还需检查]),
+  [$s+4$], [$H(s+1)=1$],
+  [#text(fill: mark)[*$s+5$*]], [无需额外条件],
+  [$s+6$], [$H(s+4)=1$])
+
+为什么能走 5？在初值末格或其后的位置 $s$ 填零，$s+2$ 和 $s+3$ 都只能填非零。到了 $s+5$，两种减法都走不到零分，除法也走不到，就只能再填零。
+
+#sub[减 1 或 4 时，可以做有限检查]
+
+考察 $1 <= t-s <= 57$。固定在 $s$ 填零，前面三格的胜负共八种可能。读完对应的真实除法输入后，若八种情况都迫使 $t$ 填零，就画一条箭头。
+
+#note[*两组的判据完全平行。* 取 $s >= v-1$，让 $s$ 作为初值末格。存在跨度 $t-s$ 任意大、终点真实非零的路径，当且仅当原游戏没有统一界。反向推导要证明长分歧一定能追溯到此类路径。]
+
+#small[第 1 页两例的路径都从最后一格初值出发。Lean 还证明，若要到达指定终点，不存在更早的合法路径起点。]
+#ref("Turns14", "Turns14.no_bound_iff_paths")
+#ref("TurnsGame", "Turns.no_bound_iff_paths23")
+
+#pagebreak()
+#head[07　先放宽一个要求][每个起点分别等，能等到吗？]
+
+如果允许纠正时间随起点变化，就得到 *逐点收敛* 问题。对两组游戏，已经证明下面两句话等价。
+
+#note[
+  每个起点的每组合法猜测最终都能恢复真实分值。\
+  #align(center)[$arrow.t.b$]
+  在 5 的倍数中，有无穷多个真实分值为零的石堆。
+]
+
+*为什么会出现 5？* 两种减法步长相加恰好是 5。某处填零后，只要下一处同余位置没有除法通往零分，零分就会延续过去。若晚期所有 5 的倍数都非零，取足够晚的 5 倍数作最后一格初值并填零，错误就能每隔 5 步一直传下去。
+
+反方向需要更多工作。证明把持续分歧中的零分对按余数分类，比较同一区间在一半和三分之一尺度上的变化，排除分歧一直持续、又反复出现真实零分 5 倍数的情形。
+
+#sub[固定起点和猜法，胜负只查一处]
+
+#mt(columns: (1fr,3.3fr),
+  ..heads([减法], [绝对堆数 $C(a)$]),
+  [1、4], [2,754,990,144 $a$ + 275,548,619,849],
+  [2、3], [17,006,112 $a$ + 1,711,635,253])
+
+取不小于 $C(a)$ 的第一个 5 倍数。如果该处胜负猜对，那么从 $C(a)$ 起每一处胜负都对。如果猜错，那么从 $C(a)$ 起每一个 5 倍数都会猜错。计算该处真值仍可能很费时。
+
+#small[这条检验针对胜负。能否把对起点的依赖完全去掉，以及上述两句等价命题本身的真假，仍未解决。]
+#ref("FiveTest", "Stars.pointwise_iff_five")
+#ref("LinearStop", "Stars.test_one_heap")
+
+#pagebreak()
+#head[08　一个完整分类][哪些成倍放大的规则能收敛？]
+
+保留除法 2 和 3，改成可以拿走 $k$ 或 $2k$ 颗石子。这时对每个正整数 $k$ 都能给出完整答案。
+
+#note[
+  #align(center)[
+    *存在有限统一收敛界　等价于　$gcd(k,6)=1$*
+  ]
+  当 $k$ 既不能被 2 整除也不能被 3 整除时，$496k$ 步足够。这个系数未必最优。例如 $k=1$ 时，最优界只有 21。
+]
+
+按堆数除以 $k$ 的余数分组。减法总在同组里退一格或两格。若 $k$ 与 6 互质，每组都能在至多 35 步内遇到 36 的倍数，从而对齐除法的检查位置。反之，可以找出一条特殊等差数列，构造永远不合并的胜负轨迹。
+
+#sub[还有两批完整结果]
+
+#mt(columns: (1.8fr,2fr),
+  ..heads([两种减法], [统一收敛]),
+  [$(1,6)$、$(2,5)$、$(3,4)$], [最优界依次为 72、62、56],
+  [两数之和为 9 的四组及其正整数倍], [全部没有统一界])
+
+#sub[怎样独立复核]
+
+#small[从 #link(repo)[公开仓库] 下载代码，安装 Lean 工具链管理器 elan 后，在仓库根目录打开 PowerShell 7。以下命令按项目锁定的版本运行，并检查主要定理依赖的公理。]
+#block(fill: paperblue, width: 100%, inset: 7pt)[
+  #set text(font: mono, size: 9pt)
+  `.\Check.ps1 -Replay -Test`
+]
+#small[#link(src("VERIFY.md"))[复核说明]　·　#link(src("PRIOR-ART.md"))[论文与查重记录]　·　#link(src("STARS.md"))[研究说明]　·　#link(src("IMark/Research.lean"))[无限族定理]]
+#v(4pt)
+#small[本项目由 AI 辅助完成，尚未经独立同行评审。Lean 核验写下的命题。文献优先权与原问题的对应关系仍需读者审查。]

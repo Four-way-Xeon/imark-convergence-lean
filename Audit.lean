@@ -310,7 +310,29 @@ run_cmd do
     ``IMark.Long.Rank.Phase14.Balance.obstruction,
     ``IMark.Long.Rank.Phase14.Balance.pointwise_iff_slow,
     ``IMark.Long.Rank.Phase14.Balance.failure_iff_growth,
-    ``IMark.Long.Rank.Phase14.Balance.failure_iff_exact]
+    ``IMark.Long.Rank.Phase14.Balance.failure_iff_exact,
+    ``IMark.Long.RayBalance.pointwise_iff_slow,
+    ``IMark.Long.RayBalance.pointwise_iff_full_slow,
+    ``IMark.Long.RayBalance.failure_iff_growth,
+    ``IMark.Long.RayBalance.trigger,
+    ``IMark.Long.RayBalance.onset,
+    ``IMark.Long.RayBalance.triple_deficit,
+    ``IMark.Long.RayBalance.full_relative,
+    ``IMark.Long.Bands.transfer,
+    ``IMark.Long.Bands.bound,
+    ``IMark.Long.Bands.forced,
+    ``IMark.Long.Rank.Turns14.no_bound_iff_paths,
+    ``IMark.Long.Rank.Turns14.bound_iff_score,
+    ``IMark.Long.Rank.Turns14.sync_iff_finalScore,
+    ``IMark.Long.Rank.Turns14.million_path,
+    ``IMark.Long.Rank.Turns14.million_score,
+    ``IMark.Long.Rank.Turns14.earliest_source,
+    ``IMark.Long.Rank.Turns14.bound_of_score,
+    ``IMark.Long.OffsetGrid.minimum,
+    ``IMark.Long.OffsetGrid.weight_iff,
+    ``IMark.Long.OffsetGrid.eventually_safe,
+    ``IMark.Long.OffsetGrid.ramp,
+    ``IMark.Long.OffsetGrid.increase]
   for name in results do
     let used ← collectAxioms name
     for ax in used do
