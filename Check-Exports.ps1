@@ -9,7 +9,7 @@ No programs are installed and no network access is required.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Intervals','Counts','Paths','Earlier','Extremes','Parity','Errors','Projections','Complexity','All')]
+    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Intervals','Counts','Paths','Earlier','Deadlines','Triples','Thirty','Repetition','Squares','Extremes','Parity','Errors','Projections','Complexity','All')]
     [string] $Group = 'Core',
     [ValidateRange(1,16)]
     [int] $Threads = 2
@@ -212,6 +212,114 @@ $groups = [ordered]@{
         'IMark.Long.GrowthBits.not_automatic_of_sparse',
         'IMark.Long.GrowthBits.quadratic_of_sparse',
         'IMark.Long.GrowthBits.not_automatic_of_sparse_centers'
+    )
+    Deadlines = @(
+        'IMark.Long.Sparse.Flip.range',
+        'IMark.Long.Sparse.Flip.zero_range',
+        'IMark.Long.Sparse.ray_full_range14',
+        'IMark.Long.Sparse.ray_full_interval14',
+        'IMark.Long.Sparse.ray_zero_range14',
+        'IMark.Long.Sparse.ray_coincide14',
+        'IMark.Long.Sparse.triple_full_range23',
+        'IMark.Long.Sparse.triple_full_interval23',
+        'IMark.Long.Sparse.triple_zero_range23',
+        'IMark.Long.Sparse.triple_coincide23',
+        'IMark.Long.Sparse.ray_full_range23',
+        'IMark.Long.Sparse.ray_full_interval23',
+        'IMark.Long.Sparse.ray_zero_range23',
+        'IMark.Long.Sparse.ray_mismatch23',
+        'IMark.Long.Sparse.ray_later23',
+        'IMark.Long.Sparse.ray_second_range23',
+        'IMark.Long.Sparse.ray_two_deadlines23',
+        'IMark.Long.Sparse.ray_offsets23'
+    )
+    Triples = @(
+        'IMark.Long.Train.cluster14',
+        'IMark.Long.Train.cluster_or_third',
+        'IMark.Long.Train.forbidden_cell',
+        'IMark.Long.Train.stops',
+        'IMark.Long.Train.pointwise_iff_triple',
+        'IMark.Long.Train.projected_interior',
+        'IMark.Long.Train.triple_interior',
+        'IMark.Long.Train.pointwise_iff_triple_interior',
+        'IMark.Long.Train.triple_infinite_iff_interior',
+        'IMark.Long.Train.coloured_triples',
+        'IMark.GrowthScale.ND.expanded',
+        'IMark.GrowthScale.Interior.near',
+        'IMark.GrowthScale.Interior.rational',
+        'IMark.GrowthScale.Visits.stop',
+        'IMark.GrowthScale.Interior.stop',
+        'IMark.GrowthScale.Interior.piece',
+        'IMark.Long.Train.Bands.Scale.separation',
+        'IMark.Long.Train.Bands.Locates.in_cell',
+        'IMark.Long.Train.Bands.cluster_in_cell',
+        'IMark.Long.Train.Bands.Locates.cover',
+        'IMark.Long.Train.Bands.disjoint',
+        'IMark.Long.Train.Bands.Locates.count',
+        'IMark.Long.Train.Bands.Locates.density',
+        'IMark.Long.Train.Bands.cover',
+        'IMark.Long.Train.Bands.count',
+        'IMark.Long.Train.Bands.density'
+    )
+    Thirty = @(
+        'IMark.Long.Train.six_short14',
+        'IMark.Long.Train.six_short_or_third',
+        'IMark.Long.Train.six_or_third',
+        'IMark.Long.Train.six_of_multiple',
+        'IMark.Long.Train.six_projection',
+        'IMark.Long.Train.six_of_triple',
+        'IMark.Long.Train.locates_six',
+        'IMark.Long.Train.thirty_interior',
+        'IMark.Long.Train.step_interior',
+        'IMark.Long.Train.pointwise_iff_step',
+        'IMark.Long.Train.pointwise_iff_step_interior',
+        'IMark.Long.Train.pointwise_iff_thirty',
+        'IMark.Long.Train.count_thirty'
+    )
+    Repetition = @(
+        'IMark.Long.PeriodCopy.five',
+        'IMark.Long.PeriodCopy.rigid',
+        'IMark.Long.PeriodCopy.bound',
+        'IMark.Long.PeriodCopy.defects',
+        'IMark.Long.PeriodCopy.defects_of_bound',
+        'IMark.Long.Twin23.central',
+        'IMark.Long.Twin23.opposite_pattern',
+        'IMark.Long.Twin23.parity',
+        'IMark.Long.Twin23.odd_defects',
+        'IMark.Long.Twin23.state_parity',
+        'IMark.Long.Twin23.parity_quotient',
+        'IMark.Long.Twin23.separate_suffix',
+        'IMark.Long.ProtectedGrid.diamond',
+        'IMark.Long.ProtectedGrid.Marked.bound',
+        'IMark.Long.ProtectedGrid.Deep.no_bound',
+        'IMark.Long.LaneGrid.opposite',
+        'IMark.Long.LaneGrid.extra',
+        'IMark.Long.LaneGrid.protect',
+        'IMark.Long.LaneGrid.Eight.bound',
+        'IMark.Long.LaneGrid.no_bound'
+    )
+    Squares = @(
+        'IMark.Long.GrowthWeight.word_of_weight',
+        'IMark.Long.GrowthWeight.many_of_weight',
+        'IMark.Long.GrowthWeight.weight_lt_of_machine',
+        'IMark.Long.GrowthWeight.not_automatic',
+        'IMark.Long.GrowthWeight.unbounded_consequences',
+        'IMark.Long.GrowthBox.weight_of_box',
+        'IMark.Long.GrowthBox.box_of_weight',
+        'IMark.Long.GrowthBox.deep_iff',
+        'IMark.Long.GrowthBox.deep_iff_exact',
+        'IMark.Long.GrowthBox.consequences',
+        'IMark.Long.GrowthSquare.Perfect.box',
+        'IMark.Long.GrowthSquare.squares_iff',
+        'IMark.Long.GrowthSquare.squares_iff_box',
+        'IMark.Long.GrowthSquare.near_iff',
+        'IMark.Long.GrowthSquare.uniform_gap',
+        'IMark.Long.GrowthSquare.machine_gap',
+        'IMark.Long.GrowthSquare.near_consequences',
+        'IMark.Long.GrowthSquare.ordinary_square',
+        'IMark.Long.GrowthSquare.either_iff',
+        'IMark.Long.GrowthSquare.hit_iff',
+        'IMark.Long.GrowthSquare.ordinary_iff'
     )
     Earlier = @(
         'IMark.table_one',

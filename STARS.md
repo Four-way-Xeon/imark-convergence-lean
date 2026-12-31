@@ -85,7 +85,7 @@ $$
 
 The [phase calculation](IMark/Research/ResidueFamilyTriples.lean) applies to arbitrary inputs. The [17-position bound](IMark/Research/ResidueFamilyWindows.lean) on the span of a shortest local witness uses the real game's restrictions. Checking the remaining shapes gives **13 words**, of maximum length **17**. For instance, heaps 24,204 through 24,220 have blocking positions 24,204, 24,208, 24,218 and 24,220. After compression their residues are $4,3,0$. The differences are $4,2$.
 
-In either row let $F(L)$ mean that each interval of $L$ updates starting at $a+v$ contains a full dictionary word. The interval may contain different words at different starts. Every full bound $c$ implies $F(c)$. Conversely $F(L)$ gives the bound $L+499$ or $2L+691$, respectively. See [Dictionaries.lean](IMark/Research/Dictionaries.lean). Whether some $L$ works is an infinite question.
+In either row let $W(L)$ mean that each interval of $L$ updates starting at $a+v$ contains a full dictionary word. The interval may contain different words at different starts. Every full bound $c$ implies $W(c)$. Conversely $W(L)$ gives the bound $L+499$ or $2L+691$, respectively. See [Dictionaries.lean](IMark/Research/Dictionaries.lean). Whether some $L$ works is an infinite question.
 
 ## 5. Exact times and jumps
 
@@ -120,7 +120,7 @@ The [sparse checker](IMark/Research/Sparse.lean) takes a directed acyclic graph 
 
 There is also an infinite structural result. If $a\ge v$ and $T(a)>w$ for $w=36$ or $28$, then $T(a+1)=T(a)-1$, using the usual convention at infinity. This follows by splicing with the short overlap. In particular the two earlier profiles imply [exact times throughout 1,271,716 and 1,146,413 consecutive starts](IMark/Research/SparseIntervals.lean). For starts where $T(a-1)\le w$, the backward truth tables of the recurrence restrict how the next discrepancy can arise. [SparseCuts.lean](IMark/Research/SparseCuts.lean) and [SparseBirth.lean](IMark/Research/SparseBirth.lean) use these restrictions to justify the exact all-zero-guess test of Section 2.
 
-[The failure alternatives](IMark/Research/SparseTrichotomy.lean) are mutually exclusive. Either a first start with infinite waiting time exists and every later start has infinite waiting time too, or all times are finite and there are arbitrarily large jumps immediately following a short wait. In the latter case there are arbitrarily long descending runs of exact waiting times.
+If no uniform bound exists, [the failure alternatives](IMark/Research/SparseTrichotomy.lean) are mutually exclusive and exhaustive. Either a first start with infinite waiting time exists and every later start has infinite waiting time too, or all times are finite and there are arbitrarily large jumps immediately following a short wait. In the latter case there are arbitrarily long descending runs of exact waiting times.
 
 ## 6. Pointwise convergence and a finite test for a fixed start
 
@@ -268,9 +268,9 @@ The set of extra zeros also satisfies a [base classification](IMark/Research/Gro
 
 **Error frequency.** For a fixed trajectory obeying the update rule let $E(A,N)$ count disagreements with the true zero bit in $[A,A+N)$. Either agreement is eventual, or for some constant $C$ depending on the trajectory,
 
-$
+$$
  |10E(A,N)-7N|\le C(k+1)\qquad (N\le 3^k)
-$
+$$
 
 at every location $A$. In the second case the guessed zero count obeys the same estimate with 3 in place of 7. Thus an outcome error rate of one half or less on arbitrarily long intervals suffices for eventual agreement. The [error-frequency theorem](IMark/Research/WrongDensity.lean) uses a [local description](IMark/Research/WrongPattern.lean) of the two disjoint zero patterns on a late tail.
 
@@ -278,13 +278,34 @@ at every location $A$. In the second case the guessed zero count obeys the same 
 
 **Residues.** Pointwise convergence is also equivalent to arbitrarily late zeros in **each** residue class modulo five. In game one mark pairs of zeros two heaps apart, and in game two mark adjacent pairs. One can require each residue to occur in these pairs arbitrarily late. In the [integer walk](IMark/Research/PhaseConfinement.lean) tracking changes of the latest pair modulo five, failure is equivalent to confinement on a tail to three consecutive integers. Each increment uses the representative between $-2$ and $2$.
 
-**Short local periods.** If $\gcd(p,6)=1$ and $[a,b]$ has outcome period $p$ with $b\ge a+4p+v+4$, then $5\mid p$ and the entire segment uses just one fixed pair of zero residues modulo five. For $5\nmid p$ every length-$N$ interval contains at least $\lfloor N/(3p+v+5)\rfloor$ indices $n$ with $Z(n)\ne Z(n+p)$. See [UnitPeriod](IMark/Research/UnitPeriod.lean).
+**Short local periods.** If $\gcd(p,6)=1$ and $[a,b]$ has outcome period $p$ with $b\ge a+4p+v+4$, then $5\mid p$ and the entire segment uses just one fixed pair of zero residues modulo five. For such $p$ with $5\nmid p$, every length-$N$ interval contains at least $\lfloor N/(3p+v+5)\rfloor$ indices $n$ with $Z(n)\ne Z(n+p)$. See [UnitPeriod](IMark/Research/UnitPeriod.lean).
 
 **Complexity.** If pointwise convergence fails, for all $L$ the number of distinct length-$L$ blocks of numerical values is at least $L^2/540^2$. The full sequence is then nonautomatic in every integer base greater than one, although its zero bit is automatic in exactly the powers of three. Even a finite automaton separating numerical values 1 and 2 at multiples of five would imply positive lower density of the losing multiples among those multiples and pointwise convergence. See [GrowthRich](IMark/Research/GrowthRich.lean) and the [block construction](IMark/Research/GrowthComplexity.lean).
 
 **Necessary distributions under a uniform bound.** Assume a bound $c$ exists and put $R=\lfloor(c-v)/5\rfloor+1$. The lower density of $m$ with $G(5m)=0$ is at least $3/(7R)$ by [iterated counting](IMark/Research/UniformMultiples.lean). For any fixed finite list of positive integer inputs $X_i(m)$ and finite colourings of the choices, there are fixed multipliers $d_i=2^{s_i}3^{t_i}$ from one finite rectangle such that $G(d_i X_i(m))=0$ simultaneously, with a fixed colour for each $i$, on a set of $m$ with bounded gaps on arbitrarily long stretches and the common-scale property. The [quantifiers](IMark/Research/UniformFamilies.lean) allow the colour to depend on $i,m,d_i$.
 
 There is also a local conclusion for **starts** of zero runs. For every $A$ and residue $r$ modulo five one can find $x=dn$ in $[A,A+1134(c+1000)]$ with $x\equiv r\bmod 5$, $n\ge10$, $G(n)=0$ and $G(n-5),G(n-10)\ne0$. Here $d$ belongs to a fixed list of twenty products of twos and threes, all at most 162. Taking $r=0$ gives a positive lower density of such starts on multiples of five. See [the first game](IMark/Research/FirstGrid14.lean) and [the second](IMark/Research/FirstGridDensity23.lean).
+
+## 13. Congruences and long repeated blocks
+
+**Thirty and triples.** The [thirty theorem](IMark/Research/Thirty.lean) replaces the step five in the pointwise test by 10, 15 or 30. For each of the four choices of $d$, pointwise convergence is equivalent both to infinitely many $m$ with $G(dm)=0$ and to ternary interior for those $m$. The [triple theorem](IMark/Research/TripleInterior.lean) gives the same alternatives for $m$ with $G(5m)=G(5m+5)=G(5m+10)=0$. Under a uniform bound, let $W=2{,}660{,}000(\lfloor(c-v)/5\rfloor+1)$. For $0\le m<N$ there are at least $\lfloor N/W\rfloor$ triple starts and at least $\lfloor 6N/W\rfloor$ occurrences of $G(30m)=0$. See [the proof in Chinese](MARKS.md) and [the counting argument](IMark/Research/TripleBands.lean).
+
+**Detecting the starting parity.** In game two suppose equal blocks of $L+248$ outcome bits begin at $a,b\ge9000$ of opposite parity. The middle $L+5$ positions beginning at $a+123$ have the ordinary pair of zero residues modulo five for some phase. Consequently a uniform bound $c$ would force every late word of length $c+279$ to determine the parity of its start. This holds even when the shift is longer than the word itself. In this case any automaton recognizing zeros in an odd base must keep different states after positive prefixes of different parity, even after any common suffix. See [Twin23](IMark/Research/Twin23.lean) and [Twin23Digits](IMark/Research/Twin23Digits.lean).
+
+**Other periods.** For both games a period $p$ with $6\nmid p$ on $[a,b]$ and $a+217p+432\le b$ forces $5\mid p$ and the same two-residue pattern on the entire interval. When $5\nmid p$ this gives at least $\lfloor N/(216p+433)\rfloor$ disagreements with the shift by $p$ on each length-$N$ block. See [PeriodCopy](IMark/Research/PeriodCopyShift.lean). The earlier bound for $\gcd(p,6)=1$ is sharper in that case.
+
+**Eight rows.** For each $d\in\{1,2,3,4,6,9,12,18\}$ choose a residue $r_d$ modulo five. Assume $G(m)=0$ whenever $A\le dm\le B$ and $m\equiv r_d\bmod5$. There is no compatibility requirement between the chosen residues. Under a uniform bound $c$, [LaneGrid](IMark/Research/LaneGrid.lean) proves $B<A+6(\max(1560,c+22)+1)$. Thus finding arbitrarily long such configurations would suffice for a negative answer.
+
+## 14. Equivalent tests for unbounded weight
+
+The [offset weight](FAMILIES.md#4-additional-tests-for-the-two-open-questions) is one sufficient obstruction to uniform convergence. Here are equivalent ways to make that weight unbounded. For a positive integer $x$, form an $N$ by $N$ array at the heaps $y=2^i3^j x$, $0\le i,j<N$. In each test the side $N$ can be arbitrarily large and $x$ may depend on it.
+
+* [Ten heaps](IMark/Research/GrowthSquare.lean). Every cell has four zeros in $[y,y+10)$.
+* [Mean version](IMark/Research/GrowthMean.lean). The average of those counts can be arbitrarily close to four on arbitrarily large squares. If a bound $c$ exists and $c+44\le15\cdot2^k$, the total shortfall from $4N^2$ is at least $\lfloor N/(k+6)\rfloor^2$ for every $x,N$.
+* [One fixed offset](IMark/Research/GrowthSamples.lean). Every cell has $G(y+u)=0$. The same criterion works with $v$ in place of $u$ or if either one is allowed separately in each cell.
+* [Whole intervals](IMark/Research/GrowthSamples.lean). For each fixed $L$ one can require at every cell and every $0\le t\le L$ that $G(y+t)=0$ exactly for $t\bmod 5\in\{u,v\}$.
+
+These tests all have the same truth value. It has not been established that any of them holds for the actual games. If one does hold then the full numerical block count is at least $L^2/540^2$ for every length $L$, and the numerical word is nonautomatic in all integer bases greater than one. See the [transfer to arbitrary floor quotients](IMark/Research/GrowthBox.lean) and [the quantitative complexity bound](IMark/Research/GrowthWeight.lean).
 
 ## Scope
 

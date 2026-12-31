@@ -11,7 +11,9 @@ import IMark.Research.DyadicAutomatic
 import IMark.Research.FirstGrid14
 import IMark.Research.FirstGridDensity23
 import IMark.Research.GrowthRich
+import IMark.Research.GrowthSamples
 import IMark.Research.GrowthStars
+import IMark.Research.LaneGrid
 import IMark.Research.Local23
 import IMark.Research.NineSlice23
 import IMark.Research.OddCover
@@ -19,6 +21,7 @@ import IMark.Research.OddDensity
 import IMark.Research.Orbits
 import IMark.Research.OutcomeCommon
 import IMark.Research.OutcomeSlope
+import IMark.Research.PeriodCopyShift
 import IMark.Research.PhaseConfinement
 import IMark.Research.PhaseDensity
 import IMark.Research.RankWeightRamps
@@ -33,8 +36,11 @@ import IMark.Research.Seven
 import IMark.Research.SlidingWeight
 import IMark.Research.SmallOdd
 import IMark.Research.SparseFrontier
+import IMark.Research.SparseRange14
+import IMark.Research.SparseRangeTail
 import IMark.Research.TernaryShellInterior
 import IMark.Research.TernaryStars
+import IMark.Research.Thirty
 import IMark.Research.Transfer14CoverSlow
 import IMark.Research.Transfer14FrontTrain
 import IMark.Research.Turns14Exact
@@ -42,6 +48,7 @@ import IMark.Research.Turns14Example
 import IMark.Research.TurnsExact
 import IMark.Research.TurnsExample
 import IMark.Research.TurnsTenForced
+import IMark.Research.Twin23Digits
 import IMark.Research.UniformFamilies
 import IMark.Research.UnitPeriod
 import IMark.Research.Waves14

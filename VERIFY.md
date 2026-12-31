@@ -50,9 +50,36 @@ node .\scripts\reproduce-confinement.mjs $solver
 
 The first recomputes the three examples in [RAYS](RAYS.md) using integer heap indices, with a separate minimization of the outcome histories. It does not compute the last numerical discrepancies. The second regenerates and compares fourteen refutations in [PhaseConfinementData](IMark/Research/PhaseConfinementData.lean). It uses CaDiCaL from the Windows Lean 4.37.1 distribution. Different solver versions may produce different proofs. The formal check only needs the committed data.
 
+### Additional certificate checks
+
+Run the following from the repository root with Node.js 22 or later and the Windows Lean 4.37.1 distribution. Each script reruns CaDiCaL and compares the generated Lean source with its committed copy, allowing for line endings and trailing whitespace. It leaves the working tree unchanged. Append `--stdout` after `$solver` to inspect the generated text.
+
+```powershell
+$solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
+node .\scripts\reproduce-residue-hits.mjs $solver
+node .\scripts\reproduce-predecessors.mjs $solver
+node .\scripts\reproduce-amplification.mjs $solver
+node .\scripts\reproduce-paired.mjs $solver
+node .\scripts\reproduce-period.mjs $solver
+node .\scripts\reproduce-twin.mjs $solver
+```
+
+| Calculation | Checked source |
+|---|---|
+| Four residue-class covers | [ResidueHitData](IMark/Research/ResidueHitData.lean) |
+| Two bounded predecessor searches | [PredecessorData](IMark/Research/PredecessorData.lean) |
+| Two interval amplification certificates | [AmplificationData](IMark/Research/AmplificationData.lean) |
+| Five aligned profiles for subtractions 2 and 3 | [PairedBook23](IMark/Research/PairedBook23.lean) |
+| Thirty residue cases for copied intervals | [PeriodCopyData](IMark/Research/PeriodCopyData.lean) |
+| Opposite-parity copies for subtractions 2 and 3 | [Twin23Book](IMark/Research/Twin23Book.lean) |
+
+The first three checks and the periodic copies use [reverse unit propagation](IMark/Research/UnitProof.lean). The two remaining checks use [resolution](IMark/Research/Transfer14Check.lean). Different solver versions can produce different certificates. The Lean build checks the committed certificates and their interpretation in the game independently of these scripts.
+
+A separate [reconstruction](scripts/reproduce-lane.mjs) of the [eight-row certificate data](IMark/Research/LaneData.lean) does not require the solver. Run `node .\scripts\reproduce-lane.mjs` in the same directory.
+
 ## Optional export checks
 
-Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all fourteen. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
+Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all nineteen. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
 
 ```powershell
 .\Check-Exports.ps1 -Group Stars
@@ -76,6 +103,11 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Errors` | Error frequencies, residues, integer walks and consecutive losing multiples |
 | `Projections` | Local period rigidity, counts on multiples and projected starts |
 | `Complexity` | Separating automata and lower bounds for block counts |
+| `Deadlines` | Exact sets of starts sharing a deadline, including the last seventeen restarts |
+| `Triples` | Consecutive triples, ternary stopping points, projections and prefix counts |
+| `Thirty` | Steps 5, 10, 15 and 30, including the two smaller projection certificates |
+| `Repetition` | Periods, opposite parity and simultaneous long residue classes |
+| `Squares` | Unbounded weight, aligned windows, mean counts and single offsets |
 | `Earlier` | Earlier table results, general games, formulas and algorithms |
 
 [Check-Exports.ps1](Check-Exports.ps1) lists the exact roots and writes each export and its configuration under `.lake`. It invokes the four checkers successively and stops at the first nonzero exit code. Nanoda uses the strict three-axiom list. Both `con-leche` and `con-ron` run with `--verified`. The thread argument controls Nanoda and those two tools. The groups can overlap and the large certificates can take much longer to cross-check than to build. They cover the selected declarations and their dependencies, not every declaration in the project.

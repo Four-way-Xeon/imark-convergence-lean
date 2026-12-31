@@ -58,7 +58,7 @@ A deterministic finite automaton with output reads the digits of a heap number i
 
 ## 4. Additional tests for the two open questions
 
-A zero at $m$ forces both subtraction successors to be nonzero. On the progression with step five it therefore persists until a blocking division occurs. [Tracks](IMark/Research/Tracks.lean) turns long unblocked stretches with the wrong true outcome into lower bounds. A stretch where all outcomes are the two allowed zero residues of a translated five-periodic pattern is one sufficient mechanism. Such patterns of unbounded length are [equivalent to maximal upper Banach density](IMark/Research/Density.lean) $2/5$ of the zero set. A uniform bound would force a strict density gap. For larger odd sums $u+v=2h+1\ge7$, a [strict gap](IMark/Research/OddDensity.lean) below $h/(u+v)$ holds without a convergence hypothesis.
+In a guess, a zero at the final seed or later forces both subtraction successors to be nonzero. The same implication holds at every true zero. On the progression with step five it therefore persists until a blocking division occurs. [Tracks](IMark/Research/Tracks.lean) turns long unblocked stretches with the wrong true outcome into lower bounds. A stretch where all outcomes are the two allowed zero residues of a translated five-periodic pattern is one sufficient mechanism. Such patterns of unbounded length are [equivalent to maximal upper Banach density](IMark/Research/Density.lean) $2/5$ of the zero set. A uniform bound would force a strict density gap. For larger odd sums $u+v=2h+1\ge7$, a [strict gap](IMark/Research/OddDensity.lean) below $h/(u+v)$ holds without a convergence hypothesis.
 
 A second mechanism uses the multiplicative grid. Suppose $6^k\mid n$, $n>0$, and none of the heaps $n/(2^i3^j)$ with $i+j\le k$ has value zero. [Grid](IMark/Research/Grid.lean) gives a backward interval of zero-free positions on the step-five progression, with radius $2^{k+1}-2$. Unbounded depths would disprove uniform convergence. [OffsetGrid](IMark/Research/OffsetGrid.lean) removes the divisibility restriction by shifting back along the same progression. [Multiples](IMark/Research/Multiples.lean) gives an equivalent formulation using the closure of the zero set under multiplication by 2 and 3. No assertion of arbitrarily deep grids is made.
 
@@ -75,9 +75,9 @@ $$
 
 For every multiple of five and eventually for all other heaps there is an [exact minimum formula](IMark/Research/RankWeightExact.lean)
 
-$
+$$
 2W(n)+2=\min_{n=2^i3^j m+5t,\ G(m)=0}\big(2^i(3^j+1)+2t\big),
-$
+$$
 
 where the variables are nonnegative integers. Under the last-zero hypothesis above, [ramp](IMark/Research/RankWeightRamps.lean) gives $2W(3^kL+5t)+1=3^k+2t$ whenever $2t(t+L)\le3^k$.
 

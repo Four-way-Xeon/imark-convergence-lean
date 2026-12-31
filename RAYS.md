@@ -26,15 +26,15 @@ At $m$ the zero indicator is the complement of the most recent initial indicator
 
 Write $T=m-a+1$. For the three starting heaps above, $G(m)=0$ and
 
-$
+$$
  f(m)=0\quad\Longleftrightarrow\quad f(a+v-1)\ne 0.
-$
+$$
 
 These are claims for every trajectory respecting the update rule. The last seed position has a true nonzero value. When it is filled with zero, the error remains visible at $m$. The agreement on outcomes at all later heaps does not immediately give agreement on the positive numerical values.
 
-Let $F$ be the least nonnegative offset for which all legal trajectories give identical numerical values at **all** heaps starting at $a+F$. The last two columns give the exact value of $f(a+F-1)$ for each choice of the final seed bit.
+Let $F$ be the least nonnegative offset for which all legal trajectories give identical numerical values at **all** heaps starting at $a+F$. The last two columns give the exact value of $f(a+F-1)$ for each choice of the final guessed value.
 
-| Anchor | $T$ | $F$ | $F-T$ | Last seed zero | Last seed nonzero |
+| Anchor | $T$ | $F$ | $F-T$ | $f(a+v-1)=0$ | $f(a+v-1)\ne0$ |
 |:--|--:|--:|--:|--:|--:|
 | $A$ | 3,694,346 | **3,694,354** | 8 | 1 | 3 |
 | $B$ | 3,149,506 | **3,149,508** | 2 | 3 | 1 |
@@ -44,15 +44,32 @@ There are legal histories of both types. The [`Numerical` structure](IMark/Resea
 
 ### Reset words and consecutive starting heaps
 
-Use the [two minimal reset dictionaries](WORDS.md). Each row gives **consecutive** occurrences by their start offsets from $a$. Here an occurrence means the start of any word in the relevant dictionary. The fourth column is the longest prefix of the input beginning at $a+v$ with no complete dictionary word. The final column gives the number of consecutive starts $a+j$, beginning at $j=0$, for which $T(a+j)=T(a)-j$ is certified.
+Use the [two minimal reset dictionaries](WORDS.md). Each row gives **consecutive** occurrences by their start offsets from $a$. Here an occurrence means the start of any word in the relevant dictionary. The fourth column is the longest prefix of the input beginning at $a+v$ with no complete dictionary word. The final column gives the number of consecutive starts $a+j$, beginning at $j=0$, for which $T(a+j)=T(a)-j$ holds, with no further starting heaps giving that absolute outcome deadline.
 
 | Anchor | Left offset | Right offset | Word-free length | Starts |
 |:--|--:|--:|--:|--:|
-| $A$ | 3 | 3,694,329 | 3,694,344 | 3,694,311 |
-| $B$ | 2 | 3,149,506 | 3,149,505 | 3,149,479 |
-| $3B$ | 2 | 3,926,101 | 3,926,100 | 3,926,074 |
+| $A$ | 3 | 3,694,329 | 3,694,344 | 3,694,326 |
+| $B$ | 2 | 3,149,506 | 3,149,505 | 3,149,504 |
+| $3B$ | 2 | 3,926,101 | 3,926,100 | 3,926,099 |
 
-The [first](IMark/Research/SparseRay14Results.lean) and [second](IMark/Research/SparseRayResults.lean) game files prove the times at $a-1,a$, the endpoint tests, the exact first hit lengths and the consecutive starts. The script separately calculates the history equivalence classes, the two words, the masks above and the itineraries below. The counts of starts are guaranteed lower bounds on the length of a descending run.
+The [first](IMark/Research/SparseRay14Results.lean) and [second](IMark/Research/SparseRayResults.lean) game files prove the times at $a-1,a$, the endpoint tests, the exact first hit lengths and the consecutive starts. The script separately calculates the history equivalence classes, the two words, the masks above and the itineraries below.
+
+### The last seventeen starts
+
+The [exact first-game range](IMark/Research/SparseRange14.lean) and [two second-game ranges](IMark/Research/SparseRange23.lean) identify **all** starts with the given absolute outcome deadline. For $A$ and $3B$, $F(a+j)=T(a+j)+8$ on the whole indicated range. Their starts sharing the full deadline are exactly those sharing the outcome deadline.
+
+For $B$ the same outcome deadline splits into two numerical deadlines. For $0\le j\le3{,}149{,}503$,
+
+$$
+T(a+j)=3{,}149{,}506-j,\qquad
+F(a+j)-T(a+j)=
+\begin{cases}
+2 & 0\le j\le 3{,}149{,}486,\\
+8 & 3{,}149{,}487\le j\le 3{,}149{,}503.
+\end{cases}
+$$
+
+[`ray_offsets23`](IMark/Research/SparseRangeTail.lean) verifies both cases. The final seventeen restarts keep the absolute outcome deadline $a+3{,}149{,}506$ but the full deadline changes from $a+3{,}149{,}508$ to $a+3{,}149{,}514$. At this boundary moving one step to the right shortens the outcome wait by one and **lengthens** the numerical wait by five.
 
 ## The paths
 

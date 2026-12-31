@@ -34,7 +34,8 @@ def Climb (P : Nat → Prop) (U : Nat) : Prop :=
     ∃ y u v : Nat, n ≤ y ∧ y < M*n ∧ P y ∧ u ≤ U ∧
       2^u*y ≤ 3^v*(x+E) ∧ 3^v*x ≤ 2^u*y + 3^v*E
 
-private def Expanded (P : Nat → Prop) (D z : Nat) :=
+/-- Union of the first D positive dilations of a predicate. -/
+def Expanded (P : Nat → Prop) (D z : Nat) :=
   ∃ d x, 0 < d ∧ d ≤ D ∧ P x ∧ z = d*x
 
 private theorem ND.dilate (nd : ND b P) (hb : 1 < b) (hd : 0 < d) :
@@ -68,7 +69,8 @@ private theorem ND.dilate (nd : ND b P) (hb : 1 < b) (hd : 0 < d) :
     rw [Nat.mul_assoc] at lo hi
     exact g k hk y (Nat.le_of_mul_le_mul_left lo hd) (Nat.le_of_mul_le_mul_left hi hd) hy
 
-private theorem ND.expanded (nd : ND b P) (hb : 1 < b) (D : Nat) :
+/-- Finite positive dilations preserve nowhere density at base b. -/
+theorem ND.expanded (nd : ND b P) (hb : 1 < b) (D : Nat) :
     ND b (Expanded P D) := by
   induction D with
   | zero =>
