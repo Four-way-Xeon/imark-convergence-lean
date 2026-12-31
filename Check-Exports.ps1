@@ -9,7 +9,7 @@ No programs are installed and no network access is required.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Intervals','Paths','Earlier','All')]
+    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Intervals','Counts','Paths','Earlier','All')]
     [string] $Group = 'Core',
     [ValidateRange(1,16)]
     [int] $Threads = 2
@@ -89,6 +89,17 @@ $groups = [ordered]@{
         'IMark.Long.Rank.Phase14.Cover.slow',
         'IMark.Long.RayGrid.cover',
         'IMark.Long.RayGrid.lower_density'
+    )
+    Counts = @(
+        'IMark.Long.Stars.pointwise_iff_loss',
+        'IMark.Long.Stars.pointwise_iff_superlog',
+        'IMark.Long.Stars.slope_dichotomy',
+        'IMark.Long.Stars.failure_iff_slope',
+        'IMark.Long.Stars.pointwise_iff_shells',
+        'IMark.Long.Stars.extra_interior_iff',
+        'IMark.Long.Stars.automatic_alternatives',
+        'IMark.Long.OutcomeLoss.transport',
+        'IMark.Long.SlidingGrid.scale_gap'
     )
     Paths = @(
         'IMark.Long.Rank.Turns14.no_bound_iff_paths',

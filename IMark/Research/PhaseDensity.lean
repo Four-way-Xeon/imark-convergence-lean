@@ -283,12 +283,13 @@ in every interval `[N,3N)` above the threshold. -/
 def FewDeficits (u v B C : Nat) : Prop :=
   ∀ n, B ≤ n → total (deficit u v) n (2*n) ≤ C
 
-private theorem detects (h : Row u v) (hf : FewDeficits u v B C) :
-    ∃ D, ∀ n, B < n → Complete u v n D → (value u v n = 0 ↔ Matching.Ideal u v n) := by
+private theorem detector (h : Row u v) (C : Nat) :
+    ∃ A D, 0 < A ∧ 0 < D ∧ ∀ n, 0 < n →
+      total (deficit u v) (A*n) (2*(A*n)) ≤ C →
+      Complete u v n D → (value u v n = 0 ↔ Matching.Ideal u v n) := by
   obtain ⟨a,b,ha,hb,lt,diff,bound⟩ := chain (C+1) (by omega)
-  refine ⟨b^(C+1), ?_⟩
-  intro n hn hc
-  have hp := (ha.pow (C+1)).pos
+  refine ⟨a^(C+1),b^(C+1),(ha.pow _).pos,(hb.pow _).pos,?_⟩
+  intro n hn hh hc
   have hp' := (hb.pow (C+1)).pos
   have gn : Good u v n := by simpa using hc 1 (by decide) (by omega)
   have phase_zero : phase u v n%5 = 0 := by
@@ -299,8 +300,6 @@ private theorem detects (h : Row u v) (hf : FewDeficits u v B C) :
     rw [Nat.mul_assoc] at hi
     have hm := extend (deficit u v) (a := a^(C+1)*n)
       (by omega : b^(C+1)*n-a^(C+1)*n ≤ 2*(a^(C+1)*n))
-    have hg := Nat.le_mul_of_pos_left n hp
-    have hh := hf (a^(C+1)*n) (by omega)
     omega
   have eq : flank u n (phase u v n) ↔ Matching.Ideal u v n := by
     unfold flank Matching.Ideal
@@ -347,33 +346,6 @@ private theorem pullback (f : Nat → Nat) (hd : 0 < d) (j n k : Nat) :
       show d*n+j+d = d*(n+1)+j by rw [Nat.mul_succ]; omega]
     exact Nat.add_le_add (member_le f (Nat.le_refl _) (by omega)) (ih _)
 
-private theorem Rare.pull {f : Nat → Nat} (hf : Rare f B C) (hd : 0 < d) (j : Nat) :
-    Rare (fun i => f (d*i+j)) B C := by
-  intro n hn
-  have hlo := Nat.le_mul_of_pos_left n hd
-  have hhi : d*(2*n) ≤ 2*(d*n+j) := by rw [Nat.mul_left_comm d 2]; omega
-  exact Nat.le_trans (pullback f hd _ _ _) (Nat.le_trans (extend f hhi) (hf _ (by omega)))
-
-private theorem rare_sum (f : Nat → Nat → Nat) (a k : Nat)
-    (hf : ∀ j, a ≤ j → Rare (f j) B C) :
-    Rare (fun n => total (fun j => f j n) a k) B (k*C) := by
-  induction k generalizing a with
-  | zero =>
-    intro n hn
-    clear hn
-    simp only [total, Nat.zero_mul]
-    generalize 2*n = m
-    induction m generalizing n with
-    | zero => exact Nat.le_refl _
-    | succ m ih => rw [total, Nat.zero_add]; exact ih _
-  | succ k ih =>
-    intro n hn
-    simp only [total]
-    rw [total_add_fun, Nat.succ_mul k C]
-    have h₁ := hf a (Nat.le_refl _) n hn
-    have h₂ := ih (a := a+1) (fun j hj => hf j (by omega)) n hn
-    omega
-
 private theorem window_balance (h : Row u v) (a k : Nat) :
     total (deficit u v) a k + total (window u v) a k = 2*k := by
   induction k generalizing a with
@@ -387,6 +359,12 @@ private theorem window_balance (h : Row u v) (a k : Nat) :
     have := ih (a+1)
     omega
 
+theorem deficit_upper (h : Row u v) (a k : Nat) :
+    total (deficit u v) a k + 5*count u v a k ≤ 2*k+7 := by
+  have := initial_loss h a k
+  have := window_balance h a k
+  omega
+
 theorem Near.deficits (hn : Near u v B C) (h : Row u v) : FewDeficits u v B (C+7) := by
   intro n hi
   have := hn n hi
@@ -394,26 +372,58 @@ theorem Near.deficits (hn : Near u v B C) (h : Row u v) : FewDeficits u v B (C+7
   have := window_balance h n (2*n)
   omega
 
-/-- Bounded total loss forces a bounded number of deviations from the
-*specific* phase centred at zero. The bound need not be small. -/
-theorem FewDeficits.rigid (hf : FewDeficits u v B C) (h : Row u v) :
-    ∃ K, Rare (mismatch u v) (B+1) K := by
-  obtain ⟨D,hd⟩ := detects h hf
+private theorem finite_sum (f : Nat → Nat → Nat) (a k n t C : Nat)
+    (h : ∀ i, a ≤ i → i < a+k → total (f i) n t ≤ C) :
+    total (fun x => total (fun i => f i x) a k) n t ≤ k*C := by
+  induction k generalizing a with
+  | zero =>
+    simp only [total, Nat.zero_mul]
+    clear h
+    induction t generalizing n with
+    | zero => exact Nat.le_refl _
+    | succ t ih => rw [total, Nat.zero_add]; exact ih _
+  | succ k ih =>
+    simp only [total]
+    rw [total_add_fun, Nat.succ_mul]
+    have x := h a (Nat.le_refl _) (by omega)
+    have y := ih (a+1) (fun i hl hr => h i (by omega) (by omega))
+    omega
+
+private theorem bounded_by_sum {f g : Nat → Nat}
+    (h : ∀ x, n ≤ x → x < n+k → f x ≤ g x) : total f n k ≤ total g n k := by
+  induction k generalizing n with
+  | zero => exact Nat.le_refl _
+  | succ k ih =>
+    rw [total,total]
+    exact Nat.add_le_add (h _ (Nat.le_refl _) (by omega))
+      (ih fun i lo hi => h i (by omega) (by omega))
+
+/-- The local version asks only for a small loss on a specified band
+and finite bounds on the pulled-back intervals. A and D are chosen
+before the possibly much larger second budget F. -/
+theorem local_rigidity (h : Row u v) (C : Nat) :
+    ∃ A D, 0 < A ∧ 0 < D ∧ ∀ n k F, 0 < n →
+      (∀ x, n ≤ x → x < n+k → total (deficit u v) (A*x) (2*(A*x)) ≤ C) →
+      (∀ d j, 1 ≤ d → d ≤ D → j < 9 → total (deficit u v) (d*n+j) (d*k) ≤ F) →
+      total (mismatch u v) n k ≤ D*(9*F) := by
+  obtain ⟨A,D,ha,hd,test⟩ := detector h C
+  refine ⟨A,D,ha,hd,?_⟩
+  intro n k F hn first second
   let f (d j i) := deficit u v (d*i+j)
-  have inner (d : Nat) (h₁ : 1 ≤ d) :
-      Rare (fun n => total (fun j => f d j n) 0 9) B (9*C) :=
-    rare_sum (f d) 0 9 fun j _ => Rare.pull hf h₁ j
-  have outer := rare_sum (fun d i => total (fun j => f d j i) 0 9) 1 D inner
-  refine ⟨D*(9*C), ?_⟩
-  intro n hn
-  apply Nat.le_trans _ (outer n (by omega))
-  apply total_mono
-  intro i hi
+  have inner (d : Nat) (lo : 1 ≤ d) (hi : d ≤ D) :
+      total (fun x => total (fun j => f d j x) 0 9) n k ≤ 9*F :=
+    finite_sum (f d) 0 9 n k F (fun j _ hj =>
+      Nat.le_trans (pullback (deficit u v) lo j n k) (second d j lo hi (by omega)))
+  have outer := finite_sum (fun d i => total (fun j => f d j i) 0 9)
+    1 D n k (9*F) (fun d lo hi => inner d lo (by omega))
+  apply Nat.le_trans _ outer
+  apply bounded_by_sum
+  intro i hi hi'
   unfold mismatch
   split
   · exact Nat.zero_le _
   next he =>
-    have no : ¬ Complete u v i D := fun hc => he (hd i (by omega) hc)
+    have no : ¬ Complete u v i D := fun hc => he (test i (by omega) (first i hi hi') hc)
     unfold Complete Good at no
     obtain ⟨d,hd'⟩ := Classical.not_forall.mp no
     obtain ⟨hp,hd'⟩ := Classical.not_imp.mp hd'
@@ -427,6 +437,22 @@ theorem FewDeficits.rigid (hf : FewDeficits u v B C) (h : Row u v) :
     exact Nat.le_trans (Nat.le_trans hm
       (member_le (fun j => f d j i) (Nat.zero_le j) (by omega : j < 0+9)))
       (member_le (fun d => total (fun j => f d j i) 0 9) hp (by omega))
+
+/-- Bounded total loss forces a bounded number of deviations from the
+*specific* phase centred at zero. The bound need not be small. -/
+theorem FewDeficits.rigid (hf : FewDeficits u v B C) (h : Row u v) :
+    ∃ K, Rare (mismatch u v) (B+1) K := by
+  obtain ⟨A,D,ha,_,test⟩ := local_rigidity h C
+  refine ⟨D*(9*C),?_⟩
+  intro n hn
+  apply test n (2*n) C (by omega)
+  · intro x hx _
+    have := Nat.le_mul_of_pos_left x ha
+    exact hf _ (by omega)
+  · intro d j lo _ _
+    have := Nat.le_mul_of_pos_left n lo
+    have up : d*(2*n) ≤ 2*(d*n+j) := by rw [Nat.mul_left_comm d 2]; omega
+    exact Nat.le_trans (extend _ up) (hf _ (by omega))
 
 theorem Near.rigid (hn : Near u v B C) (h : Row u v) :
     ∃ K, Rare (mismatch u v) (B+1) K := (hn.deficits h).rigid h

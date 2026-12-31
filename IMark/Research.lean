@@ -1,14 +1,19 @@
 import IMark.Stars
 import IMark.Research.AmplificationBounds
+import IMark.Research.AutomaticPower
 import IMark.Research.ComplexityDriverExamples
 import IMark.Research.ComplexityDriverFast
 import IMark.Research.ComplexityDriverSmall
 import IMark.Research.ComplexityGapStars
 import IMark.Research.ComplexityGeneral
+import IMark.Research.DyadicAutomatic
+import IMark.Research.GrowthStars
 import IMark.Research.Local23
 import IMark.Research.NineSlice23
 import IMark.Research.OddDensity
 import IMark.Research.Orbits
+import IMark.Research.OutcomeCommon
+import IMark.Research.OutcomeSlope
 import IMark.Research.PhaseDensity
 import IMark.Research.RankWeightRamps
 import IMark.Research.RayAutomatic
@@ -19,15 +24,17 @@ import IMark.Research.ResidueFamilyResponse
 import IMark.Research.ResidueFamilySingle
 import IMark.Research.Restart23
 import IMark.Research.Seven
+import IMark.Research.SlidingWeight
 import IMark.Research.SmallOdd
 import IMark.Research.SparseFrontier
+import IMark.Research.TernaryShellInterior
 import IMark.Research.TernaryStars
 import IMark.Research.Transfer14CoverSlow
 import IMark.Research.Turns14Exact
 import IMark.Research.Turns14Example
-import IMark.Research.TurnsTenForced
 import IMark.Research.TurnsExact
 import IMark.Research.TurnsExample
+import IMark.Research.TurnsTenForced
 import IMark.Research.Waves14
 
 /-!

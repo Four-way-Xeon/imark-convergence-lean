@@ -40,7 +40,7 @@ Read [LongGame](IMark/LongGame.lean) first. In the convergence definition the tw
 
 ## Optional export checks
 
-Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all eight. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
+Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all nine. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
 
 ```powershell
 .\Check-Exports.ps1 -Group Stars
@@ -56,10 +56,11 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Pointwise` | Multiples of five, the one-heap test, linear time cutoffs and failure alternatives |
 | `Families` | Classifications, scaled rules, complexity and entropy results |
 | `Intervals` | Ternary limit points, count tests, arithmetic coverings and automaticity |
+| `Counts` | Prefix dichotomy, fixed-width shell tests, bases and transport |
 | `Paths` | Both path equivalences, exact outcome scores and the two million-step endpoints |
 | `Earlier` | Earlier table results, general games, formulas and algorithms |
 
-[Check-Exports.ps1](Check-Exports.ps1) lists the exact roots and writes each export and its configuration under `.lake`. It invokes the four checkers successively and stops at the first nonzero exit code. Nanoda uses the strict three-axiom list. Both `con-leche` and `con-ron` run with `--verified`. The thread argument controls Nanoda and those two tools. The groups can overlap. They cover the selected declarations and their dependencies, not every declaration in the project.
+[Check-Exports.ps1](Check-Exports.ps1) lists the exact roots and writes each export and its configuration under `.lake`. It invokes the four checkers successively and stops at the first nonzero exit code. Nanoda uses the strict three-axiom list. Both `con-leche` and `con-ron` run with `--verified`. The thread argument controls Nanoda and those two tools. The groups can overlap and the large certificates can take much longer to cross-check than to build. They cover the selected declarations and their dependencies, not every declaration in the project.
 
 A successful export check provides a further check of proof terms. It cannot establish that the definitions match a paper, decide an unproved hypothesis, or certify priority. See [the mathematical note](STARS.md) and [source comparison](PRIOR-ART.md).
 
