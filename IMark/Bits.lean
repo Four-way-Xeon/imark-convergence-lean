@@ -53,7 +53,7 @@ theorem spread_spec (hd : 0 < d) (k x i : Nat) :
 def divBits (D : List Nat) (k x : Nat) : Nat :=
   D.foldr (fun d acc => if 1 < d then spread d k x ||| acc else acc) 0
 
-private theorem divBits_spec (hi : i < 2 ^ k) (D : List Nat) (x : Nat) :
+theorem divBits_spec (hi : i < 2 * 2 ^ k) (D : List Nat) (x : Nat) :
     (divBits D k x).testBit i = true ↔
       ∃ d ∈ D, 1 < d ∧ d ∣ i ∧ x.testBit (i / d) = true := by
   induction D with
@@ -63,7 +63,7 @@ private theorem divBits_spec (hi : i < 2 ^ k) (D : List Nat) (x : Nat) :
     simp only [List.mem_cons, or_and_right, exists_or, exists_eq_left]
     split
     · rename_i hd
-      have hmul := Nat.mul_le_mul_right (2 ^ k) (show 1 ≤ d by omega)
+      have hmul := Nat.mul_le_mul_right (2 ^ k) (show 2 ≤ d by omega)
       rw [Nat.testBit_or, Bool.or_eq_true, spread_spec (by omega), ih]
       simp [hd, show i < d * 2 ^ k by omega]
     · rename_i hd
@@ -81,7 +81,7 @@ theorem signals_spec (hs : 0 < s) (hi : i < 2 ^ k) (D : List Nat) (x : Nat) :
       ∃ q ∈ divisions D i, x.testBit q = true := by
     rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq, Nat.testBit_shiftRight]
     by_cases hp : 0 < i
-    · rw [show 1 + (i - 1) = i by omega, divBits_spec hi]
+    · rw [show 1 + (i - 1) = i by omega, divBits_spec (show i < 2 * 2 ^ k by omega)]
       constructor
       · rintro ⟨_, d, hd, hd', hdv, hx⟩
         exact ⟨_, mem_divisions.mpr ⟨d, hd, hd', hp, hdv, rfl⟩, hx⟩

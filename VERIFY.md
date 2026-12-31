@@ -34,11 +34,12 @@ $targets = @(
     'IMark.Pair.unique_four', 'IMark.Pair.unrestricted',
     'IMark.Pair.reply_sound', 'IMark.Pair.reply_none',
     'IMark.classification_two', 'IMark.Fast.eval_correct',
-    'IMark.Fast.cache_size', 'IMark.fast235'
+    'IMark.Fast.cache_size', 'IMark.fast235',
+    'IMark.other_rows', 'IMark.Long.value_eq'
 )
 lake env leanexport IMark -- @targets > .lake/imark.ndjson
 lake env leanchecker-paranoid --from-export .lake/imark.ndjson
-lake env con-ron .lake/imark.ndjson
+lake env con-ron --jobs=1 .lake/imark.ndjson
 lake env con-leche .lake/imark.ndjson
 ```
 
@@ -59,3 +60,11 @@ $LASTEXITCODE
 ```
 
 A successful process returns exit code 0. As a negative control, an empty `permitted_axioms` list should make `nanoda` reject the export. Cross-checking an export is useful for verifying proof terms independently of the elaborator. It cannot establish originality or replace review of the definitions.
+
+## Reader's guide
+
+The [Chinese PDF](paper/guide.zh.pdf) is optional. Its [source](paper/guide.zh.typ) uses Typst 0.15.1 and the Noto Sans SC font. The proof does not depend on these tools. From the repository root, compile it with the following command.
+
+```powershell
+typst compile --root . --creation-timestamp 1798675200 paper/guide.zh.typ paper/guide.zh.pdf
+```

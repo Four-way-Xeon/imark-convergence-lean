@@ -2,6 +2,8 @@ import IMark.Sharp
 import IMark.PairSharp
 import IMark.TwoDivisors
 import IMark.Size
+import IMark.Negative
+import IMark.Starred
 
 /-! Entry point. The order of the finite bounds follows Table 1
 of Nivasch–Rubinstein, arXiv:2503.23196. -/
@@ -28,5 +30,14 @@ theorem table_one :
 /-- The short-window evaluator for the three-divisor game in Table 1. -/
 theorem fast235 (n : Nat) : Fast.eval 1 [2, 3, 5] 12 n = grundy 1 [2, 3, 5] n :=
   Fast.eval_correct (by decide) sharp235.1 n
+
+/-- The remaining four rows. Two are known negative cases. For the
+two unbounded-looking experimental records this gives lower bounds,
+without asserting whether a finite uniform bound exists. -/
+theorem other_rows :
+    (∀ c, ¬ PaperBound 2 [2,4] c) ∧ (∀ c, ¬ Long.PaperBound 1 3 c) ∧
+    (∀ c, Long.PaperBound 1 4 c → 27356 ≤ c) ∧
+    (∀ c, Long.PaperBound 2 3 c → 26872 ≤ c) :=
+  ⟨no2_24, Long.no13, Long.lower14, Long.lower23⟩
 
 end IMark

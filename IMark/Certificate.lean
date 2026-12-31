@@ -25,12 +25,12 @@ theorem mex_eq_one_iff (xs : List Nat) :
 
 /-- Complement on precisely the low n bits. -/
 def flipLow (n x : Nat) : Nat :=
-  let low := 2 ^ n - 1
+  let low := (1 <<< n) - 1
   (x &&& low) ^^^ low
 
-private theorem flipLow_spec {x : Nat} (hi : i < n) :
+theorem flipLow_spec {x : Nat} (hi : i < n) :
     (flipLow n x).testBit i = true ↔ ¬ x.testBit i = true := by
-  simp [flipLow, hi]
+  simp [flipLow, hi, Nat.shiftLeft_eq]
 
 /-- Two finite equations, checked by kernel reduction. -/
 def valid (s : Nat) (D : List Nat) (n k z o : Nat) : Bool :=

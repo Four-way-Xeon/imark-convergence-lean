@@ -10,6 +10,14 @@ run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let results := #[
     ``IMark.table_one,
+    ``IMark.other_rows,
+    ``IMark.no2_24,
+    ``IMark.Long.no13,
+    ``IMark.Long.lower14,
+    ``IMark.Long.lower23,
+    ``IMark.Long.value_eq,
+    ``IMark.Long.true_bits,
+    ``IMark.Long.trace_sound,
     ``IMark.grundy_eq,
     ``IMark.subtract_one,
     ``IMark.two_divisors,
@@ -50,6 +58,7 @@ run_cmd do
   logInfo m!"Checked {results.size} results. All axiom dependencies are standard."
 
 #print axioms IMark.table_one
+#print axioms IMark.other_rows
 #print axioms IMark.classification
 #print axioms IMark.Pair.formula
 #print axioms IMark.Pair.unrestricted

@@ -151,6 +151,23 @@ Shifting a plane by $s$ propagates subtraction options. Spreading bit $i$ to pos
 
 The generator supplies two numerals. Their correctness is checked in the kernel, as is replay of the guesses. It suffices to take $N=\lfloor(a+c-1)/2\rfloor+1$ because only division followers must be queried. For the largest certificate this is 14,039 entries. A difference of codes proves unequal full values. None of the uniform upper bounds is inferred from a finite sample of starting heaps.
 
+### The other four rows
+
+[`IMark.other_rows`](IMark.lean) collects the remaining statements. For subtraction by 2 with divisors **2 and 4** the odd progression never sees a division. For subtraction by 1 or 3 with divisors **2 and 3**, we use [NR, `5, Lemma 11](https://arxiv.org/pdf/2503.23196#page=8). At start 24 the seed $(0,1,2)$ yields zero at every subsequent multiple of four. The true value at every such heap is nonzero. See [Negative.lean](IMark/Negative.lean) for the induction. These two non-convergence results are prior work.
+
+For the two **starred** measurements we obtain the following stronger lower bounds. Both use divisors 2 and 3. Compare a constant zero seed with a constant one seed.
+
+| $S$ | Reported experiment | Start $a$ | Disagreement heap $m$ | Required $c\ge m-a+1$ |
+|---|---:|---:|---:|---:|
+| 1, 4 | 6,551* | 9,410,922 | 9,438,277 | **27,356** |
+| 2, 3 | 5,816* | 12,483,196 | 12,510,067 | **26,872** |
+
+In both examples the first trace is zero at $m$ and the second is nonzero. The authors of [NR] explicitly warn against extrapolating these experimental values. The examples leave open whether the two games have finite uniform bounds.
+
+[LongGame.lean](IMark/LongGame.lean) defines both games using their full mex recurrences. [LongCheck.lean](IMark/LongCheck.lean) proves that a single bit plane for the true zeros and a pair of shorter bit planes for the guesses suffice. A true position is zero exactly when all legal followers are nonzero. Each guessed plane obeys the same condition on its subtraction followers and reads its division signals from the true plane. Only the true prefix through $\lfloor m/2\rfloor$ is needed.
+
+[Scatter.lean](IMark/Scatter.lean) implements bit spreading with simultaneous shifts of whole groups of bits. At each stage it halves the group width and doubles the number of groups. The proof checks the low and high halves separately. [Blocks.lean](IMark/Blocks.lean) and [BlockSound.lean](IMark/BlockSound.lean) verify the prefix in blocks of 49,152 bits, rounded up to the next block boundary. Every block starts on both division grids. A read spanning two blocks is checked by relating its bits to their absolute positions. Candidate literals are assembled from chunks of 4,096 bits for efficient kernel replay and export. [Starred.lean](IMark/Starred.lean) invokes the verified checker on both witnesses.
+
 ## 7. Certified evaluation at a large heap
 
 [Fast.lean](IMark/Fast.lean) gives a memoized version of the window method for a single subtraction. For a proved bound $c$, the computation at $n>c$ requests all division followers of the positions in $(n-c,n]$. It then guesses a zero seed at $n-c$ and uses only the subtraction chain leading to $n$. The theorem `Fast.eval_correct` proves the output equals ordinary play. In particular, `IMark.fast235` specializes this to $c=12$ and $D=\{2,3,5\}$.
