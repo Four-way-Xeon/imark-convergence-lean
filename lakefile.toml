@@ -1,0 +1,6 @@
+name = "imark"
+version = "1.0.0"
+defaultTargets = ["IMark"]
+
+[[lean_lib]]
+name = "IMark"

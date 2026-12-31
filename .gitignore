@@ -1,0 +1,5 @@
+.tools/
+.lake/
+.scratch/
+__pycache__/
+*.pyc
