@@ -2,15 +2,15 @@
 
 *Research note · Lean 4 formalization · [Theorems](IMark.lean) · [Verification](VERIFY.md) · [Prior work](PRIOR-ART.md)*
 
-We establish optimal convergence constants for all eleven unstarred finite entries in Table 1 of Nivasch and Rubinstein [NR, `4](https://arxiv.org/pdf/2503.23196#page=8). We also obtain uniform convergence for subtraction by one with any finite nonempty divisor set, a coprimality criterion for a larger family, and an explicit formula for the game with subtraction set $\{1,2\}$ and divisor set $\{2,3\}$.
+We establish optimal convergence constants for all eleven unstarred finite entries in Table 1 of Nivasch and Rubinstein [NR, Section 4](https://arxiv.org/pdf/2503.23196#page=8). We also obtain uniform convergence for subtraction by one with any finite nonempty divisor set, a coprimality criterion for a larger family, and an explicit formula for the game with subtraction set $\{1,2\}$ and divisor set $\{2,3\}$.
 
-The numerical targets come from [NR]. The arguments and Lean implementation in this repository were developed with AI assistance. This note has not undergone independent peer review.
+The numerical targets come from [NR]. Earlier public Lean developments cover all eleven constants and several general results. See the [corrected comparison](PRIOR-ART.md). The arguments and Lean implementation in this repository were developed with AI assistance. This note has not undergone independent peer review.
 
 ## 1. Conventions and statements
 
 A heap $m\in\mathbb N$ has subtraction followers $m-s$ for $s\in S$ with $s\le m$. It has division followers $m/d$ for $d\in D$ with $d\mid m$ and $m>0$. The sets are finite, the subtractions positive, and the divisors greater than one. The Sprague–Grundy value $G(m)$ is the minimum excluded nonnegative integer (mex) of the follower values. In particular $G(0)=0$. Lists represent sets of moves in Lean. Repetitions leave the mex unchanged.
 
-Write $s=\max S$. At a start $a$, assign guesses at $a,\dots,a+s-1$. In the convention of [NR, `2](https://arxiv.org/pdf/2503.23196#page=3) each guess is between zero and the number of available moves at that heap. For $m\ge a+s$ compute
+Write $s=\max S$. At a start $a$, assign guesses at $a,\dots,a+s-1$. In the convention of [NR, Section 2](https://arxiv.org/pdf/2503.23196#page=3) each guess is between zero and the number of available moves at that heap. For $m\ge a+s$ compute
 
 $$
 f(m)=\operatorname{mex}\bigl(\{f(m-u):u\in S\}
@@ -153,9 +153,9 @@ The generator supplies two numerals. Their correctness is checked in the kernel,
 
 ### The other four rows
 
-[`IMark.other_rows`](IMark.lean) collects the remaining statements. For subtraction by 2 with divisors **2 and 4** the odd progression never sees a division. For subtraction by 1 or 3 with divisors **2 and 3**, we use [NR, `5, Lemma 11](https://arxiv.org/pdf/2503.23196#page=8). At start 24 the seed $(0,1,2)$ yields zero at every subsequent multiple of four. The true value at every such heap is nonzero. See [Negative.lean](IMark/Negative.lean) for the induction. These two non-convergence results are prior work.
+[`IMark.other_rows`](IMark.lean) collects the remaining statements. For subtraction by 2 with divisors **2 and 4** the odd progression never sees a division. For subtraction by 1 or 3 with divisors **2 and 3**, we use [NR, Section 5, Lemma 11](https://arxiv.org/pdf/2503.23196#page=8). At start 24 the seed $(0,1,2)$ yields zero at every subsequent multiple of four. The true value at every such heap is nonzero. See [Negative.lean](IMark/Negative.lean) for the induction. These two non-convergence results are prior work.
 
-For the two **starred** measurements we obtain the following stronger lower bounds. Both use divisors 2 and 3. Compare a constant zero seed with a constant one seed.
+For the two **starred** measurements we obtain the following improvements over the bounds in [NR]. Both use divisors 2 and 3. Compare a constant zero seed with a constant one seed.
 
 | $S$ | Reported experiment | Start $a$ | Disagreement heap $m$ | Required $c\ge m-a+1$ |
 |---|---:|---:|---:|---:|
@@ -184,4 +184,4 @@ $$
 |\mathrm{keys}|\le(c+1)(\lfloor\log_2 N\rfloor+2)^{|D|}\qquad(N\ge1).
 $$
 
-This is [`Fast.cache_size`](IMark/Size.lean). It bounds stored keys, not machine instructions. The number of keys is polynomial in the bit length for fixed rules. [Tests.lean](Tests.lean) compares the implementation against direct play and the first column of [NR, Table 2].
+This is [`Fast.cache_size`](IMark/Size.lean). It bounds the number of stored keys. The number of keys is polynomial in the bit length for fixed rules. [Tests.lean](Tests.lean) compares the implementation against direct play and the first column of [NR, Table 2].
