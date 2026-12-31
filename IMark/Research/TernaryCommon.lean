@@ -324,4 +324,100 @@ theorem ShellDenseAt.common (h : ShellDenseAt P d U M) (hd : 0 < d) :
     (fun _ py => ⟨0,by decide,py⟩)
   exact hit
 
+/-- Every finite cover of the positive integers has a member with
+both kinds of recurrence. It has bounded gaps along arbitrarily long
+stretches of integers, and simultaneous visits at common scales. -/
+theorem common_piece {K : Nat} (F : Nat → Nat → Prop)
+    (cover : ∀ m, 0 < m → ∃ z, z < K ∧ F z m) :
+    ∃ z L, z < K ∧ Stretches (F z) L ∧ CommonScales (F z) := by
+  let G (z m : Nat) := F z m ∧ ∃ L, Stretches (F z) L
+  let A (m : Nat) := ∃ z, z < K ∧ G z m
+  have few : ¬Stretches (fun m => 0 < m ∧ ¬A m) 0 := by
+    intro many
+    have incl (e : Nat) (he : 0 < e ∧ ¬A e) : ∃ i, 0 ≤ i ∧ i+1 ≤ K ∧ F i e := by
+      obtain ⟨i,hi,fi⟩ := cover e he.1
+      exact ⟨i,Nat.zero_le _,hi,fi⟩
+    obtain ⟨i,L,_,hi,st⟩ := select (fun e i => F i e) many incl
+    obtain ⟨n,_,w⟩ := st 1 0
+    obtain ⟨m,_,_,hm,fi⟩ := w 0 (by decide)
+    exact hm.2 ⟨i,hi,fi,L,st.keep (fun _ z => z.2)⟩
+  unfold Stretches at few
+  obtain ⟨H,f⟩ := Classical.not_forall.mp few
+  obtain ⟨N,f⟩ := Classical.not_forall.mp f
+  have near (n) (hn : N < n) : ∃ m, n ≤ m ∧ m < n+H ∧ A m := by
+    apply Classical.byContradiction
+    intro no
+    apply f
+    refine ⟨n,by omega,?_⟩
+    intro j hj
+    exact ⟨n+j,by omega,by omega,by omega,fun h => no ⟨n+j,by omega,by omega,h⟩⟩
+  have valid (q) (mem : q ∈ palette 1 0 1 K) :
+      0 < q.1 ∧ 0 < q.2.1 ∧ q.2.2 < K := by
+    obtain ⟨u,_,m⟩ := List.mem_flatMap.mp mem
+    obtain ⟨v,_,m⟩ := List.mem_flatMap.mp m
+    obtain ⟨z,hz,rfl⟩ := List.mem_map.mp m
+    exact ⟨Nat.pow_pos (by decide),Nat.mul_pos (by decide) (Nat.pow_pos (by decide)),
+      List.mem_range.mp hz⟩
+  have all : Stretches (fun _ => True) 0 :=
+    fun _ N => ⟨N,Nat.le_refl _,fun j _ => ⟨N+j,by omega,by omega,trivial⟩⟩
+  have hits : Covers G (fun _ => True) (palette 1 0 1 K) 1 2 0 := by
+    intro r
+    refine ⟨N+H+r+1,?_⟩
+    intro e he _ i il _
+    have size : e-r < 3^(e-r) := Nat.lt_pow_self (by decide)
+    have ip : 0 < i := Nat.lt_of_lt_of_le
+      (Nat.mul_pos (by decide) (Nat.pow_pos (by decide))) il
+    have big := Nat.le_mul_of_pos_left (3^(e-r)) ip
+    obtain ⟨m,lo,hi,z,hz,hm⟩ := near (i*3^(e-r)+1) (by omega)
+    refine ⟨(1,1,z),List.mem_flatMap.mpr ⟨0,List.mem_range.mpr (by decide),
+      List.mem_flatMap.mpr ⟨0,List.mem_range.mpr (by decide),
+        List.mem_map.mpr ⟨z,List.mem_range.mpr hz,rfl⟩⟩⟩,m,hm,?_⟩
+    simp only [Nat.zero_mul, Nat.zero_add, Nat.succ_mul]
+    omega
+  obtain ⟨z,hz,a,b,D,ha,hb,hit⟩ := extract valid (by decide) (by decide) all hits
+  obtain ⟨_,_,s⟩ := hit 0 1 0
+  obtain ⟨_,_,_,s⟩ := s 0 (by decide)
+  obtain ⟨_,⟨_,L,st⟩,_⟩ := s a (by simp) (by simpa)
+  refine ⟨z,L,hz,st,a,b,D,ha,hb,?_⟩
+  intro r
+  apply (hit r).keep
+  intro k hk i il ir
+  obtain ⟨y,hy,h₁,h₂⟩ := hk i il ir
+  exact ⟨y,hy.1,h₁,h₂⟩
+
+/-- Scaling a set of integers multiplies its gap bound by at most
+the dilation factor after allowing a single unit for alignment. -/
+theorem Stretches.dilate (h : Stretches S L) (hd : 0 < d)
+    (incl : ∀ k, S k → T (d*k)) : Stretches T (d*(L+1)) := by
+  intro H N
+  obtain ⟨n,hn,a⟩ := h (H+1) N
+  refine ⟨d*n,Nat.le_trans hn (Nat.le_mul_of_pos_left _ hd),?_⟩
+  intro j hj
+  have h₁ := Nat.div_le_self j d
+  have h₂ := Nat.mod_lt j hd
+  have h₃ := Nat.mod_add_div j d
+  obtain ⟨k,lo,hi,hk⟩ := a (j/d+1) (by omega)
+  have l := Nat.mul_le_mul_left d lo
+  have u := Nat.mul_le_mul_left d hi
+  simp only [Nat.mul_add,Nat.mul_one] at l u
+  refine ⟨d*k,by omega,?_,incl k hk⟩
+  rw [Nat.mul_succ]
+  omega
+
+theorem CommonScales.dilate (h : CommonScales S) (hd : 0 < d)
+    (incl : ∀ k, S k → T (d*k)) : CommonScales T := by
+  obtain ⟨a,b,L,_,hb,h⟩ := h
+  apply remove_scale (p := 0) (L := L) hb (by decide : 0 < 1) hd
+  intro r H N
+  obtain ⟨n,hn,g⟩ := h r H N
+  refine ⟨n+r,by omega,?_⟩
+  intro j hj
+  obtain ⟨k,lo,hi,hk⟩ := g j hj
+  refine ⟨k+r,by omega,by omega,?_⟩
+  intro i il ir
+  obtain ⟨y,py,yl,yr⟩ := hk i il ir
+  refine ⟨d*y,incl y py,?_⟩
+  rw [Nat.one_mul, Nat.zero_add, Nat.add_sub_cancel, Nat.mul_assoc, Nat.mul_assoc d (i+1)]
+  exact ⟨Nat.mul_lt_mul_of_pos_left yl hd,Nat.mul_lt_mul_of_pos_left yr hd⟩
+
 end IMark.Long.PebbleScale

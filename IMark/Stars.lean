@@ -8,7 +8,8 @@ import IMark.Research.ComplexitySegments
 # The two starred games of Table 1
 
 Each theorem below refers to the original arbitrary-start, legal-seed
-game with division by 2 and by 3. The first two are necessary bounds.
+game with division by 2 and by 3. The first two are necessary bounds
+from early examples. See `IMark.Extremes` for larger exact full times.
 The equivalences preserve the question of existence. In particular, the
 bounded-gap condition is a statement about an infinite word.
 -/

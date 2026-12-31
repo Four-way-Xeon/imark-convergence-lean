@@ -89,6 +89,20 @@ In either row let $F(L)$ mean that each interval of $L$ updates starting at $a+v
 
 ## 5. Exact times and jumps
 
+### Exact times for full numerical agreement
+
+Write $F(a)$ for the first offset from which all legal trajectories agree forever on **every numerical value**. Let $A=\lfloor3^{79}/64\rfloor$ and $B=5\cdot2^{63}\cdot3^{92}$.
+
+| Subtractions | $a$ | $T(a-1)$ | $T(a)$ | $F(a)$ |
+|---|---:|---:|---:|---:|
+| 1, 4 | $A-219353$ | 7 | 3,694,346 | **3,694,354** |
+| 2, 3 | $B-2204474$ | 11 | 3,149,506 | **3,149,508** |
+| 2, 3 | $3B-2300981$ | 11 | 3,926,101 | **3,926,109** |
+
+Consequently the first uniform bound, if it exists, must be at least 3,694,354. The second must be at least 3,926,109. The [exact theorems](IMark/Extremes.lean) also distinguish the last numerical outputs. In these three examples, the bit is inverted at $m=a+T(a)-1$. Here $G(m)=0$ and $f(m)=0$ exactly when the last guessed value is nonzero. The [separate note](RAYS.md) gives the paths, dictionary gaps and a short independent replay of the outcomes.
+
+### Earlier examples with a preserved bit
+
 | Subtractions | Start $a$ | $T(a-1)$ | $T(a)$ | Last seed | Last possible discrepancy |
 |---|---:|---:|---:|---:|---:|
 | 1, 4 | 492,988,955,489,610 | 21 | 1,271,751 | 492,988,955,489,613 | 492,988,956,761,360 |
@@ -104,7 +118,7 @@ The last seed position is blocked by division to zero. Starting one heap earlier
 
 The [sparse checker](IMark/Research/Sparse.lean) takes a directed acyclic graph of intervals. It verifies an initial true prefix and, for each distant interval, reads only previously established half and third suffixes. A short table covers every one of the $2^v$ incoming binary histories. Only after all these rows share a full window can that suffix be used as a source. At the target, group the initial histories by the last bit. The two resulting long rows disagree at the claimed endpoint and have identical windows from the next heap. The [generator](IMark/Research/SparseGenerate.lean) supplies candidate data to the kernel. The graphs have 376 and 97 cells containing 3,147,373 and 2,589,224 candidate bits, respectively, excluding the seed rows and final traces.
 
-There is also an infinite structural result. If $a\ge v$ and $T(a)>w$ for $w=36$ or $28$, then $T(a+1)=T(a)-1$, using the usual convention at infinity. This follows by splicing with the short overlap. In particular the two tables imply [exact times throughout 1,271,716 and 1,146,413 consecutive starts](IMark/Research/SparseIntervals.lean). For starts where $T(a-1)\le w$, the backward truth tables of the recurrence restrict how the next discrepancy can arise. [SparseCuts.lean](IMark/Research/SparseCuts.lean) and [SparseBirth.lean](IMark/Research/SparseBirth.lean) use these restrictions to justify the exact all-zero-guess test of Section 2.
+There is also an infinite structural result. If $a\ge v$ and $T(a)>w$ for $w=36$ or $28$, then $T(a+1)=T(a)-1$, using the usual convention at infinity. This follows by splicing with the short overlap. In particular the two earlier profiles imply [exact times throughout 1,271,716 and 1,146,413 consecutive starts](IMark/Research/SparseIntervals.lean). For starts where $T(a-1)\le w$, the backward truth tables of the recurrence restrict how the next discrepancy can arise. [SparseCuts.lean](IMark/Research/SparseCuts.lean) and [SparseBirth.lean](IMark/Research/SparseBirth.lean) use these restrictions to justify the exact all-zero-guess test of Section 2.
 
 [The failure alternatives](IMark/Research/SparseTrichotomy.lean) are mutually exclusive. Either a first start with infinite waiting time exists and every later start has infinite waiting time too, or all times are finite and there are arbitrarily large jumps immediately following a short wait. In the latter case there are arbitrarily long descending runs of exact waiting times.
 
@@ -249,6 +263,28 @@ If the game converges pointwise, the ternary interval theorem yields as many sep
 The [common-scale version](IMark/Research/OutcomeCommon.lean) permits any finite colouring of the extra zeros. Under pointwise convergence some colour has simultaneous hits in all ternary cells of a fixed interval, at any chosen resolution. For each resolution the good exponents have bounded gaps on arbitrarily long stretches. The gap bound can be chosen independently of the resolution. See [CommonScales](IMark/Research/TernaryCommon.lean) for the exact quantifiers.
 
 The set of extra zeros also satisfies a [base classification](IMark/Research/GrowthStars.lean). In every integer base $b>1$ that is not a power of three, its base-$b$ limit points unconditionally contain a nondegenerate interval. In a power-of-three base this is equivalent to pointwise convergence. The [definition](IMark/Research/GrowthScale.lean) uses exact integer inequalities. If **any** finite automaton recognizes the true zeros in some integer base, the set of losing multiples of five is either finite or has positive lower density among those multiples. Finiteness could occur only for a power-of-three base.
+
+## 12. Further consequences for the two games
+
+**Error frequency.** For a fixed trajectory obeying the update rule let $E(A,N)$ count disagreements with the true zero bit in $[A,A+N)$. Either agreement is eventual, or for some constant $C$ depending on the trajectory,
+
+$
+ |10E(A,N)-7N|\le C(k+1)\qquad (N\le 3^k)
+$
+
+at every location $A$. In the second case the guessed zero count obeys the same estimate with 3 in place of 7. Thus an outcome error rate of one half or less on arbitrarily long intervals suffices for eventual agreement. The [error-frequency theorem](IMark/Research/WrongDensity.lean) uses a [local description](IMark/Research/WrongPattern.lean) of the two disjoint zero patterns on a late tail.
+
+**Consecutive losing multiples.** Given $n\ge52$ with $G(5n)=0$, there exist $d\in\{1,2,3,4,6\}$ and $m$ within four of $\lfloor n/d\rfloor$ such that $G(5m)=G(5m+5)=0$. In particular [pointwise convergence is equivalent to arbitrarily late pairs](IMark/Research/Transfer14FrontTrain.lean). This conclusion does not require an automaton or a density assumption.
+
+**Residues.** Pointwise convergence is also equivalent to arbitrarily late zeros in **each** residue class modulo five. In game one mark pairs of zeros two heaps apart, and in game two mark adjacent pairs. One can require each residue to occur in these pairs arbitrarily late. In the [integer walk](IMark/Research/PhaseConfinement.lean) tracking changes of the latest pair modulo five, failure is equivalent to confinement on a tail to three consecutive integers. Each increment uses the representative between $-2$ and $2$.
+
+**Short local periods.** If $\gcd(p,6)=1$ and $[a,b]$ has outcome period $p$ with $b\ge a+4p+v+4$, then $5\mid p$ and the entire segment uses just one fixed pair of zero residues modulo five. For $5\nmid p$ every length-$N$ interval contains at least $\lfloor N/(3p+v+5)\rfloor$ indices $n$ with $Z(n)\ne Z(n+p)$. See [UnitPeriod](IMark/Research/UnitPeriod.lean).
+
+**Complexity.** If pointwise convergence fails, for all $L$ the number of distinct length-$L$ blocks of numerical values is at least $L^2/540^2$. The full sequence is then nonautomatic in every integer base greater than one, although its zero bit is automatic in exactly the powers of three. Even a finite automaton separating numerical values 1 and 2 at multiples of five would imply positive lower density of the losing multiples among those multiples and pointwise convergence. See [GrowthRich](IMark/Research/GrowthRich.lean) and the [block construction](IMark/Research/GrowthComplexity.lean).
+
+**Necessary distributions under a uniform bound.** Assume a bound $c$ exists and put $R=\lfloor(c-v)/5\rfloor+1$. The lower density of $m$ with $G(5m)=0$ is at least $3/(7R)$ by [iterated counting](IMark/Research/UniformMultiples.lean). For any fixed finite list of positive integer inputs $X_i(m)$ and finite colourings of the choices, there are fixed multipliers $d_i=2^{s_i}3^{t_i}$ from one finite rectangle such that $G(d_i X_i(m))=0$ simultaneously, with a fixed colour for each $i$, on a set of $m$ with bounded gaps on arbitrarily long stretches and the common-scale property. The [quantifiers](IMark/Research/UniformFamilies.lean) allow the colour to depend on $i,m,d_i$.
+
+There is also a local conclusion for **starts** of zero runs. For every $A$ and residue $r$ modulo five one can find $x=dn$ in $[A,A+1134(c+1000)]$ with $x\equiv r\bmod 5$, $n\ge10$, $G(n)=0$ and $G(n-5),G(n-10)\ne0$. Here $d$ belongs to a fixed list of twenty products of twos and threes, all at most 162. Taking $r=0$ gives a positive lower density of such starts on multiples of five. See [the first game](IMark/Research/FirstGrid14.lean) and [the second](IMark/Research/FirstGridDensity23.lean).
 
 ## Scope
 

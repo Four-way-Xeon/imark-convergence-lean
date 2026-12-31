@@ -82,3 +82,22 @@ $
 where the variables are nonnegative integers. Under the last-zero hypothesis above, [ramp](IMark/Research/RankWeightRamps.lean) gives $2W(3^kL+5t)+1=3^k+2t$ whenever $2t(t+L)\le3^k$.
 
 [PhaseDensity](IMark/Research/PhaseDensity.lean) proves a rigidity statement. In either starred game the loss $4n-5\#\{m\in[n,3n):G(m)=0\}$ is bounded above for all large $n$ exactly when the number of disagreements with the pattern $m\bmod 5\in\{u,v\}$ on those same intervals is bounded by a constant. Either condition rules out a uniform bound. For further tests involving true zero counts, see [the note on the two stars](STARS.md#9-further-tests-on-the-true-outcome-word).
+
+## 5. Odd subtractions
+
+Let $S$ be a nonempty finite set of positive steps, $w=\max S$ and $D$ any finite set of legal divisors greater than one. Suppose a two-colouring of heaps switches colour at every subtraction from a heap at least $w$. To test agreement on the zero bit at a given heap from any fixed start $a\ge w$, [two seeds suffice](IMark/Research/TwoColour.lean). In one seed put a zero on colour 0 and a one on colour 1. Reverse the choice for the other seed. For a fixed output colour, making all the predecessor zeros less frequent makes a zero possible more often. Induction gives the two extremal trajectories, with the order reversed between colours.
+
+The following two arithmetic conditions give [permanent separation](IMark/Research/ProtectedColour.lean).
+
+1. At each heap of colour 0 at least $w$, some subtraction reaches a heap admitting no exact division by a member of $D$.
+2. At each heap of colour 1 at least $w$, some subtraction reaches a heap all of whose exact division targets have colour 0.
+
+For all sufficiently late starts, **every** window of $w$ heaps from the start on contains a disagreement between the two seeds. To see why, the first condition keeps the colour-1 seed nonzero on colour 0. If true zeros of colour 0 recur, the opposite extremal seed is zero at each such heap. If these true zeros stop, the division targets in the second condition are eventually all nonzero because $D$ is finite. This protects the opposite seed in turn. In either case disagreements occur arbitrarily late. A common window would propagate agreement forever.
+
+For odd subtractions, take colour 0 on even heaps. Several consequences follow.
+
+* For $D\subseteq\{2,3\}$ it suffices that $S$ meet both odd classes modulo four and at least two classes modulo three. At even heaps choose a subtraction leaving an odd nonmultiple of three. At odd heaps choose one leaving a multiple of four. For a pair $u<v$ this yields **no uniform bound** whenever $u$ is positive and odd and $v-u$ is 2 or 10 modulo 12. The [specialization to `Long.PaperBound`](IMark/Research/OddObstruction.lean) uses both divisors.
+* More generally, assume no divisor is a multiple of four and the odd divisors all have a common factor $p>1$. Use the same test with modulus $p$ in place of three. The two subtractions witnessing a split modulo $p$ may differ from the pair witnessing a split modulo four.
+* For an arbitrary finite $D$ choose a positive common multiple $M$. It suffices that all subtractions be odd and that $S$ cover every odd residue modulo $2M$. In particular one can include $1,3,\ldots,2M-1$ and any further odd steps. At even heaps subtract to residue 1 modulo $2M$. At odd heaps subtract to residue 0 modulo $2M$. The [cover theorem](IMark/Research/OddCover.lean) allows other representatives as well.
+
+Both starred rows contain an even subtraction. These parity specializations do not decide them.

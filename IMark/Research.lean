@@ -1,4 +1,5 @@
 import IMark.Stars
+import IMark.Extremes
 import IMark.Research.AmplificationBounds
 import IMark.Research.AutomaticPower
 import IMark.Research.ComplexityDriverExamples
@@ -7,13 +8,18 @@ import IMark.Research.ComplexityDriverSmall
 import IMark.Research.ComplexityGapStars
 import IMark.Research.ComplexityGeneral
 import IMark.Research.DyadicAutomatic
+import IMark.Research.FirstGrid14
+import IMark.Research.FirstGridDensity23
+import IMark.Research.GrowthRich
 import IMark.Research.GrowthStars
 import IMark.Research.Local23
 import IMark.Research.NineSlice23
+import IMark.Research.OddCover
 import IMark.Research.OddDensity
 import IMark.Research.Orbits
 import IMark.Research.OutcomeCommon
 import IMark.Research.OutcomeSlope
+import IMark.Research.PhaseConfinement
 import IMark.Research.PhaseDensity
 import IMark.Research.RankWeightRamps
 import IMark.Research.RayAutomatic
@@ -30,18 +36,22 @@ import IMark.Research.SparseFrontier
 import IMark.Research.TernaryShellInterior
 import IMark.Research.TernaryStars
 import IMark.Research.Transfer14CoverSlow
+import IMark.Research.Transfer14FrontTrain
 import IMark.Research.Turns14Exact
 import IMark.Research.Turns14Example
 import IMark.Research.TurnsExact
 import IMark.Research.TurnsExample
 import IMark.Research.TurnsTenForced
+import IMark.Research.UniformFamilies
+import IMark.Research.UnitPeriod
 import IMark.Research.Waves14
+import IMark.Research.WrongDensity
 
 /-!
 # Further results on synchronization, outcomes, and nearby games
 
 The core statements on the two starred games are collected in
-`IMark.Stars`. This module includes the additional generalizations.
+`IMark.Stars` and `IMark.Extremes`. This module includes the additional generalizations.
 -/
 
 namespace IMark.Long

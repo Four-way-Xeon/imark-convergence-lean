@@ -25,7 +25,7 @@ lake env lean --run Tests.lean
 lake env lean --run Demo.lean 235 1000000000000000000
 ```
 
-* `lake build` elaborates and checks the proofs imported by [IMark.lean](IMark.lean), including [Stars](IMark/Stars.lean) and [Research](IMark/Research.lean).
+* `lake build` elaborates and checks the proofs imported by [IMark.lean](IMark.lean), including [Stars](IMark/Stars.lean), [Extremes](IMark/Extremes.lean) and [Research](IMark/Research.lean).
 * [Audit.lean](Audit.lean) checks transitive axiom dependencies of the named results. It fails on anything outside `propext`, `Classical.choice` and `Quot.sound`. This includes a dependency on `sorryAx`.
 * `leanchecker` replays declarations with Lean's kernel. This step is separate from the axiom audit.
 * [Tests](Tests.lean) and the [demo](Demo.lean) exercise executable algorithms from the earlier results. They are optional. The example with divisors 2, 3 and 5 concerns subtraction by one.
@@ -38,12 +38,25 @@ Read [LongGame](IMark/LongGame.lean) first. In the convergence definition the tw
 * For local impossibility claims a Boolean satisfiability solver helped find refutations. [Transfer14Check](IMark/Research/Transfer14Check.lean) proves soundness of the resolution steps. Files ending in `Book.lean` contain certificates. Separate Lean proofs map possible game histories into the input clauses. No external solver, downloaded data or trusted solver answer is needed to verify the results.
 * The finite tests imply the stated infinite theorems through induction, transfer or other mathematical arguments in Lean. A finite search alone gives no answer about the existence of the two uniform bounds.
 
+## Optional independent calculations
+
+The default build needs neither Node.js nor an external solver. With Node.js 22 or later the following commands, run from the repository root, exercise the separate [outcome replay](scripts/replay-rays.mjs) and [certificate generator](scripts/reproduce-confinement.mjs).
+
+```powershell
+node .\scripts\replay-rays.mjs
+$solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
+node .\scripts\reproduce-confinement.mjs $solver
+```
+
+The first recomputes the three examples in [RAYS](RAYS.md) using integer heap indices, with a separate minimization of the outcome histories. It does not compute the last numerical discrepancies. The second regenerates and compares fourteen refutations in [PhaseConfinementData](IMark/Research/PhaseConfinementData.lean). It uses CaDiCaL from the Windows Lean 4.37.1 distribution. Different solver versions may produce different proofs. The formal check only needs the committed data.
+
 ## Optional export checks
 
-Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all nine. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
+Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all fourteen. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
 
 ```powershell
 .\Check-Exports.ps1 -Group Stars
+.\Check-Exports.ps1 -Group Extremes
 .\Check-Exports.ps1 -Group Intervals
 .\Check-Exports.ps1 -Group All -Threads 2
 ```
@@ -58,6 +71,11 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Intervals` | Ternary limit points, count tests, arithmetic coverings and automaticity |
 | `Counts` | Prefix dichotomy, fixed-width shell tests, bases and transport |
 | `Paths` | Both path equivalences, exact outcome scores and the two million-step endpoints |
+| `Extremes` | Exact full and outcome times, final values, three reset gaps and runs of starts |
+| `Parity` | Two extremal guesses, protected colours and infinite families of odd subtractions |
+| `Errors` | Error frequencies, residues, integer walks and consecutive losing multiples |
+| `Projections` | Local period rigidity, counts on multiples and projected starts |
+| `Complexity` | Separating automata and lower bounds for block counts |
 | `Earlier` | Earlier table results, general games, formulas and algorithms |
 
 [Check-Exports.ps1](Check-Exports.ps1) lists the exact roots and writes each export and its configuration under `.lake`. It invokes the four checkers successively and stops at the first nonzero exit code. Nanoda uses the strict three-axiom list. Both `con-leche` and `con-ron` run with `--verified`. The thread argument controls Nanoda and those two tools. The groups can overlap and the large certificates can take much longer to cross-check than to build. They cover the selected declarations and their dependencies, not every declaration in the project.

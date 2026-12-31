@@ -53,4 +53,10 @@ A follow-up search on 2026-12-31 used the arXiv full-text index and general web 
 
 The implication from a limit interval to a density bound for an automatic set has classical antecedents. Compare Cobham's [*Uniform tag sequences*](https://doi.org/10.1007/BF01706087), especially the results on missing digits and zero density, as used by Adamczewski, Drmota and Müllner in [Section 3.2, Lemmas 3.6 and 3.7](https://arxiv.org/pdf/2009.14773#page=6). [TernaryAutomatic](IMark/Research/TernaryAutomatic.lean) proves the needed finite-state statement directly, including a regular grid of accepted extensions. The argument forcing an interval for the actual i-Mark sets uses the two specific subtraction rules and makes no automaticity assumption.
 
+### Odd subtractions and long examples
+
+I also checked the earlier formalizations and searched for i-Mark with odd subtractions, mixed divisors, congruence restrictions and convergence. The [odd-step obstruction](FAMILIES.md#5-odd-subtractions) concerns synchronization from arbitrary starts with division supplied by the true game. It should be distinguished from a classification of the winning positions of the true game alone. I did not identify a matching statement of the two congruence conditions in these searches. The elementary order argument for a two-colouring is included to explain the construction.
+
+The [three additional witnesses](RAYS.md) were found by examining windows near products and quotients of powers of two and three. They concern much larger starting heaps than the earlier finite checks. The precise numerical statements apply at those specified starts. The existence or nonexistence of a uniform bound is a separate question.
+
 A source search can miss unpublished work and unindexed repositories. No result here should be interpreted as a claim of priority or a prize.
