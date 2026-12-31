@@ -92,6 +92,19 @@ node .\scripts\reproduce-neighbours.mjs $solver
 node .\scripts\reproduce-odd.mjs $solver
 ```
 
+The [long replay](scripts/replay-rays.mjs) additionally checks the nine exact first-pass times on sixty starts. It evaluates simultaneous starts in parallel and independently classifies each restart by a short trajectory before checking the end of the interval. The two printed arrays `least` and `firstPass` use the order truth, all ones, next start. See the [one-bit guide](ONEBIT.md).
+
+The next commands check the [two shifted windows](IMark/Research/OneBitSound.lean), [high numerical values](IMark/Research/GrowthRough.lean), and the single progressions in the [first](IMark/Research/Column14.lean) and [second](IMark/Research/Sample30.lean) games. With the arguments below they only compare to committed source.
+
+```powershell
+$solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
+node .\scripts\reproduce-one-bit.mjs $solver 14
+node .\scripts\reproduce-one-bit.mjs $solver 23
+node .\scripts\reproduce-rough.mjs $solver
+node .\scripts\reproduce-column14.mjs $solver
+node .\scripts\reproduce-sample30.mjs $solver
+```
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
@@ -123,6 +136,15 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Thirty` | Steps 5, 10, 15 and 30, including the two smaller projection certificates |
 | `Repetition` | Periods, opposite parity and simultaneous long residue classes |
 | `Squares` | Unbounded weight, aligned windows, mean counts and single offsets |
+| `OneBit` | Single-delay tests, failed windows and quantitative examples |
+| `Timing` | Factorization, simultaneous comparisons and exact first successful delays |
+| `Census` | Counts, parity and weighted checksums |
+| `Probes` | Periodic tables, effective construction, entropy and complexity |
+| `ProbeTests` | Local, pointwise and uniform tests with the same table |
+| `Ladders` | Chains of ratios 6, 12 and 24 in game two |
+| `Rough` | High values with a nonzero subtraction follower |
+| `Sample30` | Individual winning progressions in game two |
+| `Progressions` | Nine winning progressions in game one and density tests in both |
 | `Accuracy` | Fixed windows, counts of errors, adaptive stopping and uniform versus pointwise rates |
 | `Floor` | Lower density and strict gaps for true and guessed outcomes |
 | `Tiles` | Characterization by 30-heap tiles |

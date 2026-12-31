@@ -1,5 +1,9 @@
 # Sources and scope
 
+### Single observations and periodic tables
+
+I searched arXiv full text and the wider web again on 2026-12-31 for the authors, the paper identifier, convergence from guessed values, one-bit outcome tests, automaticity, the two subtraction pairs and the large numerical bounds. The relevant results included the [convergence paper](https://arxiv.org/abs/2503.23196), [Some i-Mark games](https://arxiv.org/abs/2007.00721), and the separate gap problem noted above. I found no matching resolution of the starred rows or matching i-Mark statement of the [single-delay tests](ONEBIT.md) or [periodic-table criterion](PROBES.md). A general counting or covering argument can have precedents under different terminology. The specific statements proved here include the game rules, quantifiers, sampling positions and transfer bounds.
+
 Literature and public-code check conducted on 2026-12-31. The reference for table numbers and conventions is **arXiv:2503.23196v1**. Section and theorem numbers can differ in the journal edition.
 
 ## Primary sources

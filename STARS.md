@@ -1,5 +1,60 @@
 # Two starred rows of i-Mark
 
+## 18. One comparison at a single delay
+
+Fix **one** of the following comparisons for the entire game. Use $X_a$ for the legal all-zero initialization, $Y_a$ for the all-one initialization, and $m=a+d$. At each start $a\ge v$, compare $[X_a(m)=0]$ with one of
+
+$$
+[G(m)=0],\qquad [Y_a(m)=0],\qquad [X_{a+1}(m)=0].
+$$
+
+For each fixed choice, existence of a full numerical uniform bound is equivalent to existence of **one** $d\ge36$ for which every comparison succeeds. The third choice queries the next restart at delay $d-1$. A successful test at every start gives a bound of $d+697$ or $2d+1093$ respectively. The [one-bit criterion](IMark/Research/OneBit.lean) differs from the permanent tail comparison in Section 2. Its conclusion has explicit slack and the tests use only one observation per start.
+
+If $b\ge108$ is a multiple of 36 and $a+v\le b$, sixty consecutive successes from $b$ with the same test and delay imply that every trajectory at $a$ gives the correct outcome from $b+36\lfloor d/36\rfloor+96$ on. Existence of arbitrarily late such groups with no restriction on their delays beyond $d\ge36$ is equivalent to pointwise convergence. For the uniform question, [the negative answer](IMark/Research/OneBitIntervals.lean) is equivalent to the following. For every $A,N,T$ there is a common interval of $72N$ starts beginning at a multiple of 36 at least $A$. Each mode at each delay $36\le d\le T$ fails at least $N$ times there.
+
+The [factorization](IMark/Research/OneBitFilter.lean) separates a pair of short initial histories from the times at which two reference trajectories differ. Once the rank has dropped to two, a late mismatch between the tested predictions occurs exactly when they differ somewhere at delays 36 through 39 and the two reference trajectories disagree at the queried heap. The reference pair must still disagree at some heap at least 36 steps from the restart. This heap can be before or after the query.
+
+Using $A,B$ from [the long examples](RAYS.md), the following are the **first** delays at least 36 with sixty successful starts, for each specified block and mode. These are finite-block thresholds. A single success need not persist at larger delays.
+
+| First start of the block | Truth | All ones | Next start |
+|---|---:|---:|---:|
+| $A-219353+12$ | 3,694,316 | 3,694,333 | 3,694,326 |
+| $B-2204474+14$ | 3,149,487 | 3,149,492 | 3,149,489 |
+| $3B-2300981+5$ | 3,926,096 | 3,926,095 | 3,926,094 |
+
+[Exact theorem](IMark/Research/OneBitTimes.lean) · [Proof guide](ONEBIT.md) · [Separate replay](scripts/replay-rays.mjs)
+
+## 19. Winning positions on one progression
+
+For the first game, fix any $h$ in $\{1,4,6,11,16,19,21,24,29\}$. For the second, take either 17 or 23. Then pointwise convergence is equivalent to **infinitely many winning heaps** $30n+h$. Each individual choice suffices. The progression $10n+1$ also suffices in the first game. Each equivalence has a bounded version with a specified finite search interval for every requested minimum index.
+
+Under a uniform bound, the winning heaps in each listed progression have positive lower density relative to the progression. This follows by bounding how many centre windows can be charged to a single winner. The constants and [progression tables](COLUMNS.md) are explicit. See the proofs for [subtractions 1 and 4](IMark/Research/Column14Density.lean) and [subtractions 2 and 3](IMark/Research/Sample30Density.lean).
+
+## 20. Multiplicative chains and high scores
+
+**A chain in the second game.** For each $N$, ask for $x>0$ such that the heaps immediately to either side of every $6^j x$, $0\le j\le N$, are both winning. Such chains of arbitrary length are equivalent to unbounded weight, a sufficient obstruction to a uniform bound. One can instead require two losses at offsets $-3,-2$ or at $+2,+3$. A chain of $i+j+2$ vertices with winning neighbours forces
+
+$$
+c\ \ge\ 5\left\lfloor\frac{3\min(2^i,3^j)-2}{2}\right\rfloor+3
+$$
+
+for every full bound $c$. [Interpolation](IMark/Research/GrowthLadder23.lean) between $m$ and $6m$ fills a triangular region by repeated doubling. A [variable-ratio version](IMark/Research/GrowthPath23.lean) permits factors 6 and 12, with an additional test for 24. It is unknown here whether the game admits arbitrarily long such chains.
+
+**Both games.** The [high-score theorem](IMark/Research/GrowthRough.lean) identifies four equivalent properties. The sets in the first three are all defined using the actual numerical values.
+
+1. The set $H=\{n:G(n)\ge3\}$ has positive lower density.
+2. The subset of $H$ excluding multiples of six with $n/6\in H$ has positive lower density.
+3. The subset $R$ of $H$ with at least one nonzero subtraction follower has positive lower density.
+4. The upper limit of the proportion of losing heaps in prefixes is strictly less than $2/5$.
+
+Counting $R$ also gives an exact pointwise test. Pointwise convergence is equivalent to the count below $3^k$, divided by $k+1$, tending to infinity. Pointwise failure is equivalent to a common cap on the number of elements of $R$ in all sufficiently late intervals $[n,3n)$.
+
+## 21. General finite rules
+
+For finite nonempty positive subtractions and any finite list of divisors greater than one, a [computable periodic table](IMark/Research/ProbeGenerator.lean) prescribes two seeds and a value to test at each start. Seed entries are clipped to the legal range. A common delay passing the prescribed single-bit comparison at all starts is equivalent to a full uniform bound. The table is fixed before choosing the delay. It may be enormous. The test is still quantified over all starts.
+
+This uses [zero entropy of the joint word](IMark/Research/QuotientCode.lean) of actual values and division inputs. It supplies an upper bound on how many distinct short patterns can arise. A finite covering argument selects a table hitting each target on a consecutive run of restarts. Under a uniform bound a [smaller frontier of products](IMark/Research/QuotientFrontier.lean) suffices, giving polynomial complexity whenever there are at most two divisors or all divisors belong to a finite geometric progression. See [the proof guide](PROBES.md) for formulas, the window versions and the weighted residue test.
+
 **A research note with Lean 4 proofs** · [Statements](IMark/Stars.lean) · [Dictionaries](WORDS.md) · [Other games](FAMILIES.md) · [Verification](VERIFY.md) · [Sources](PRIOR-ART.md)
 
 The two questions about **uniform** convergence remain open in this work. The results below give equivalent tests on the actual outcome sequence, exact local times at millions of consecutive starts, and a decision procedure for the **fixed-start outcome** problem. No assumption about convergence is used to compute the true values in the examples.

@@ -23,7 +23,7 @@ def errors (f g : Nat → Nat) (a n : Nat) := total (mismatch f g) a n
 
 /-- Both trajectories continue to disagree in each of the
 displayed history windows, including the last one. -/
-structure Diagram (s : Spec) where
+structure Panel (s : Spec) where
   ok : s.Valid
   base : Nat
   aligned : s.width ∣ base
@@ -33,37 +33,34 @@ structure Diagram (s : Spec) where
   rule : ∀ t, base ≤ t → ∀ h, h = f ∨ h = g →
     (h t = 0 ↔ h (t-s.v) ≠ 0 ∧ h (t-s.u) ≠ 0 ∧ 0 ∉ divValues s.u s.v t)
   diff : ∀ t, t ≤ s.offset+s.width → ∃ k, k < s.v ∧ ¬ (f (base+t+k) = 0 ↔ g (base+t+k) = 0)
-  small : errors f g (base+s.offset) s.width ≤ s.width/2
 
-namespace Diagram
-variable (x : Diagram s)
+namespace Panel
+variable (x : Panel s)
 
 def heap (d i : Nat) := x.base/den d - 4 + i
 
 def game (d : Nat) :=
   if d = 0 then x.f else if d = 1 then x.g else value s.u s.v
 
-def padded (k : Nat) : Nat :=
-  if k < s.width then mismatch x.f x.g (x.base+s.offset+k) else 0
-
-def env (b : Nat) : Bool :=
+/-- The first 29 rows contain just game values and mismatches.
+A second panel or an error counter may occupy the remaining atoms. -/
+def extend (remaining : Env) (b : Nat) : Bool :=
   let t := b-1
   if t < 28*256 then decide (x.game (t/256) (x.heap (t/256) (t%256)) = 0)
   else if t < 29*256 then
     decide (¬ (x.f (x.base-4+t%256) = 0 ↔ x.g (x.base-4+t%256) = 0))
-  else
-    let a := t-29*256
-    let w := 2^(a/128)
-    decide (a%128%w+1 ≤ total x.padded (a%128/w*w) w)
+  else remaining (t-29*256+1)
+
+variable (tail : Env)
 
 theorem read (hd : d ≤ 27) (hi : i < 256) :
-    x.env (col d i) = decide (x.game d (x.heap d i) = 0) := by
-  simp only [env,col,ite_eq_left (by omega : 1+256*d+i-1 < 28*256),
+    x.extend tail (col d i) = decide (x.game d (x.heap d i) = 0) := by
+  simp only [extend,col,ite_eq_left (by omega : 1+256*d+i-1 < 28*256),
     show (1+256*d+i-1)/256 = d by omega,show (1+256*d+i-1)%256 = i by omega]
 
 theorem read_err (hi : i < 256) :
-    x.env (err i) = decide (¬ (x.f (x.base-4+i) = 0 ↔ x.g (x.base-4+i) = 0)) := by
-  simp only [env,err,ite_eq_right (by omega : ¬ 1+28*256+i-1 < 28*256),
+    x.extend tail (err i) = decide (¬ (x.f (x.base-4+i) = 0 ↔ x.g (x.base-4+i) = 0)) := by
+  simp only [extend,err,ite_eq_right (by omega : ¬ 1+28*256+i-1 < 28*256),
     ite_eq_left (by omega : 1+28*256+i-1 < 29*256), show (1+28*256+i-1)%256 = i by omega]
 
 private theorem safe (hd : d ≤ 27) : 4 ≤ x.base/den d := by
@@ -121,9 +118,9 @@ private theorem divisibility (h : s.reads d i e) (he : e = 2 ∨ e = 3) :
     unfold parent den; rcases he with rfl|rfl <;> omega
   exact x.parent_dvd he (by rwa [hh] at h₀)
 
-private theorem at_quotient (hd : d ≤ 27) (hl : 4 ≤ i) (hi : i < 256)
+theorem at_quotient (hd : d ≤ 27) (hl : 4 ≤ i) (hi : i < 256)
     (h : s.reads d i e) (he : e = 2 ∨ e = 3) :
-    x.env (col (parent d e) (before i e)) =
+    x.extend tail (col (parent d e) (before i e)) =
       decide (value s.u s.v (x.heap d i/e) = 0) := by
   have gt : 1 < parent d e := by unfold parent den; rcases he with rfl|rfl <;> omega
   have limit : before i e < 256 := by unfold before;rcases he with rfl|rfl <;> omega
@@ -133,7 +130,7 @@ private theorem at_quotient (hd : d ≤ 27) (hl : 4 ≤ i) (hi : i < 256)
     rw [x.heap_eq (i := before i e) h.1.1 (Nat.le_add_right _ _),x.heap_eq hd hl,eq,← Nat.div_div_eq_div_mul]
     unfold before
     rcases he with rfl|rfl <;> omega
-  rw [x.read h.1.1 limit,p,game,ite_eq_right (by omega : ¬ parent d e = 0),
+  rw [x.read tail h.1.1 limit,p,game,ite_eq_right (by omega : ¬ parent d e = 0),
     ite_eq_right (by omega : ¬ parent d e = 1)]
 
 private theorem excludes (hd : d ≤ 27) (hl : 4 ≤ i) (h : s.reads d i e)
@@ -145,7 +142,7 @@ private theorem excludes (hd : d ≤ 27) (hl : 4 ≤ i) (h : s.reads d i e)
   exact ((x.row_rule hd hl).mp hz).2.2
     (List.mem_map.mpr ⟨_,mem_divisions.mpr ⟨e,by simp [he],by omega,by omega,dv,rfl⟩,hb⟩)
 
-theorem play_ok (d i j : Nat) : Holds x.env (s.play d i j) := by
+theorem play_ok (d i j : Nat) : Holds (x.extend tail) (s.play d i j) := by
   unfold Spec.play
   split
   · rename_i h
@@ -153,11 +150,11 @@ theorem play_ok (d i j : Nat) : Holds x.env (s.play d i j) := by
     have hh := x.ok.1
     have e₂ : x.heap d (i-s.u) = x.heap d i-s.u := (Nat.add_sub_assoc (by omega) _).symm
     have e₃ : x.heap d (i-s.v) = x.heap d i-s.v := (Nat.add_sub_assoc (by omega) _).symm
-    have hp := x.read hd.1 (show i < 256 by omega)
+    have hp := x.read tail hd.1 (show i < 256 by omega)
     split
     · rename_i h
-      simp only [holds_union,holds_pos,hp,x.read hd.1 (by omega : i-s.u < 256),
-        x.read hd.1 (by omega : i-s.v < 256),decide_eq_true_eq,e₂,e₃]
+      simp only [holds_union,holds_pos,hp,x.read tail hd.1 (by omega : i-s.u < 256),
+        x.read tail hd.1 (by omega : i-s.v < 256),decide_eq_true_eq,e₂,e₃]
       by_cases ht : x.game d (x.heap d i) = 0
       · exact .inl (.inl (.inl (.inl ht)))
       by_cases hu : x.game d (x.heap d i-s.u) = 0
@@ -169,40 +166,40 @@ theorem play_ok (d i j : Nat) : Holds x.env (s.play d i j) := by
       rcases gate_cases gate with ⟨he,hz⟩|⟨he,hz⟩
       · have hn := x.gate_ok hd.1 hl (.inl rfl) h.2.1 he
         left;right
-        rwa [ite_eq_left hn,holds_pos,x.at_quotient hd.1 hl hr hn (.inl rfl),decide_eq_true_eq]
+        rwa [ite_eq_left hn,holds_pos,x.at_quotient tail hd.1 hl hr hn (.inl rfl),decide_eq_true_eq]
       have hn := x.gate_ok hd.1 hl (.inr rfl) h.2.2 he
       right
-      rwa [ite_eq_left hn,holds_pos,x.at_quotient hd.1 hl hr hn (.inr rfl),decide_eq_true_eq]
+      rwa [ite_eq_left hn,holds_pos,x.at_quotient tail hd.1 hl hr hn (.inr rfl),decide_eq_true_eq]
     split
-    · rw [holds_union,holds_neg,holds_neg,hp,x.read hd.1 (by omega),e₂,
+    · rw [holds_union,holds_neg,holds_neg,hp,x.read tail hd.1 (by omega),e₂,
         decide_eq_false_iff_not,decide_eq_false_iff_not]
       by_cases hz : x.game d (x.heap d i) = 0
       · exact .inr ((x.row_rule hd.1 hl).mp hz).2.1
       exact .inl hz
     split
-    · rw [holds_union,holds_neg,holds_neg,hp,x.read hd.1 (by omega),e₃,
+    · rw [holds_union,holds_neg,holds_neg,hp,x.read tail hd.1 (by omega),e₃,
         decide_eq_false_iff_not,decide_eq_false_iff_not]
       by_cases hz : x.game d (x.heap d i) = 0
       · exact .inr ((x.row_rule hd.1 hl).mp hz).1
       exact .inl hz
     split
     · rename_i h
-      rw [holds_union,holds_neg,holds_neg,hp,x.at_quotient hd.1 hl hr h.2 (.inl rfl),
+      rw [holds_union,holds_neg,holds_neg,hp,x.at_quotient tail hd.1 hl hr h.2 (.inl rfl),
         decide_eq_false_iff_not,decide_eq_false_iff_not]
       by_cases hz : x.game d (x.heap d i) = 0
       · exact .inr (x.excludes hd.1 hl h.2 (.inl rfl) hz)
       exact .inl hz
     split
     · rename_i h
-      rw [holds_union,holds_neg,holds_neg,hp,x.at_quotient hd.1 hl hr h.2 (.inr rfl),
+      rw [holds_union,holds_neg,holds_neg,hp,x.at_quotient tail hd.1 hl hr h.2 (.inr rfl),
         decide_eq_false_iff_not,decide_eq_false_iff_not]
       by_cases hz : x.game d (x.heap d i) = 0
       · exact .inr (x.excludes hd.1 hl h.2 (.inr rfl) hz)
       exact .inl hz
     exact holds_top
   exact holds_top
-private theorem some_ok {l k : Nat} (hk : k < l) (hit : x.env (err (i+k)) = true) :
-    Holds x.env (someError i l) := by
+private theorem some_ok {l k : Nat} (hk : k < l) (hit : x.extend tail (err (i+k)) = true) :
+    Holds (x.extend tail) (someError i l) := by
   induction l with
   | zero => omega
   | succ l ih =>
@@ -211,26 +208,26 @@ private theorem some_ok {l k : Nat} (hk : k < l) (hit : x.env (err (i+k)) = true
     · exact .inr (e ▸ hit)
     exact .inl (ih (by omega))
 
-theorem compare_ok (i t : Nat) : Holds x.env (s.compare i t) := by
+theorem compare_ok (i t : Nat) : Holds (x.extend tail) (s.compare i t) := by
   unfold Spec.compare
   split
   · rename_i h
-    have f : x.env (col 0 i) = decide (x.f (x.base-4+i) = 0) := by
-      rw [x.read (by decide) h.2]
+    have f : x.extend tail (col 0 i) = decide (x.f (x.base-4+i) = 0) := by
+      rw [x.read tail (by decide) h.2]
       simp [heap,game,den]
-    have g : x.env (col 1 i) = decide (x.g (x.base-4+i) = 0) := by
-      rw [x.read (by decide) h.2]
+    have g : x.extend tail (col 1 i) = decide (x.g (x.base-4+i) = 0) := by
+      rw [x.read tail (by decide) h.2]
       simp [heap,game,den]
     split
-    · simp only [holds_union,holds_neg,f,g,x.read_err h.2,decide_eq_false_iff_not]
+    · simp only [holds_union,holds_neg,f,g,x.read_err tail h.2,decide_eq_false_iff_not]
       grind
-    · simp only [holds_union,holds_neg,holds_pos,f,g,x.read_err h.2,decide_eq_false_iff_not,
+    · simp only [holds_union,holds_neg,holds_pos,f,g,x.read_err tail h.2,decide_eq_false_iff_not,
         decide_eq_true_eq]
       grind
-    · simp only [holds_union,holds_neg,holds_pos,f,g,x.read_err h.2,decide_eq_false_iff_not,
+    · simp only [holds_union,holds_neg,holds_pos,f,g,x.read_err tail h.2,decide_eq_false_iff_not,
         decide_eq_true_eq]
       grind
-    · simp only [holds_union,holds_neg,holds_pos,f,g,x.read_err h.2,decide_eq_false_iff_not,
+    · simp only [holds_union,holds_neg,holds_pos,f,g,x.read_err tail h.2,decide_eq_false_iff_not,
         decide_eq_true_eq]
       grind
     · split
@@ -238,13 +235,36 @@ theorem compare_ok (i t : Nat) : Holds x.env (s.compare i t) := by
         obtain ⟨k,hk,z⟩ := x.diff (i-4) (by omega)
         have : s.offset+s.width+s.v+4 ≤ 256 := x.ok.2.2.1
         have := x.large
-        apply x.some_ok hk
-        rw [x.read_err (by omega),decide_eq_true_eq,show x.base-4+(i+k) =
+        apply x.some_ok tail hk
+        rw [x.read_err tail (by omega),decide_eq_true_eq,show x.base-4+(i+k) =
           x.base+(i-4)+k by omega]
         exact z
       exact holds_top
     exact holds_top
   exact holds_top
+
+end Panel
+
+/-- Only the comparison with a numerical quota needs the final hypothesis. -/
+structure Diagram (s : Spec) extends Panel s where
+  small : errors f g (base+s.offset) s.width ≤ s.width/2
+
+namespace Diagram
+variable (x : Diagram s)
+
+def padded (k : Nat) : Nat :=
+  if k < s.width then mismatch x.f x.g (x.base+s.offset+k) else 0
+
+def counter (b : Nat) : Bool :=
+  let a := b-1
+  let w := 2^(a/128)
+  decide (a%128%w+1 ≤ total x.padded (a%128/w*w) w)
+
+def env : Env := x.extend x.counter
+
+theorem read_err (hi : i < 256) :
+    x.env (err i) = decide (¬ (x.f (x.base-4+i) = 0 ↔ x.g (x.base-4+i) = 0)) :=
+  x.toPanel.read_err x.counter hi
 
 theorem read_ge (endpt : (q+1)*2^j ≤ 128) (lo : 0 < r) (hi : r ≤ 2^j) :
     x.env (ge j q r) = decide (r ≤ total x.padded (q*2^j) (2^j)) := by
@@ -265,8 +285,8 @@ theorem read_ge (endpt : (q+1)*2^j ≤ 128) (lo : 0 < r) (hi : r ≤ 2^j) :
       (show r-1 < w by unfold w;omega)]
     omega
   have A : ge j q r - 1 = 29*256+128*j+a := by unfold ge a w;omega
-  unfold env
-  simp only [A,ite_eq_right (by omega : ¬ 29*256+128*j+a < 28*256),
+  unfold env Panel.extend
+  simp only [A,counter,Nat.add_sub_cancel,ite_eq_right (by omega : ¬ 29*256+128*j+a < 28*256),
     ite_eq_right (by omega : ¬ 29*256+128*j+a < 29*256),
     show (29*256+128*j+a-29*256)/128 = j by omega,
     show (29*256+128*j+a-29*256)%128 = a by omega]
@@ -348,9 +368,9 @@ theorem valid (k : Nat) : Holds x.env (s.input k) := by
   unfold Spec.input
   dsimp only
   split
-  · exact x.play_ok _ _ _
+  · exact x.play_ok x.counter _ _ _
   split
-  · exact x.compare_ok _ _
+  · exact x.compare_ok x.counter _ _
   split
   · exact x.leaf_ok _
   split

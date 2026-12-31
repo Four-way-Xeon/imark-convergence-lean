@@ -1,6 +1,87 @@
 // Run with node replay-rays.mjs. This file reads no external data.
 import assert from 'node:assert/strict'
 
+// A bit position is a start, not a possible initial history. The same
+// delay d is tested at absolute heaps start+j+d for j = 0,...,59.
+// The extra lane at j=60 supplies the last shifted comparison.
+function oneBit(u, v, yes, reality, at, gate, shift, length, cap) {
+  const zeros = new Uint32Array(16), ones = new Uint32Array(16)
+  const truth = new Uint32Array(2), block = new Uint32Array(2)
+  const tests = ['truth', 'ones', 'next']
+  const least = [61,61,61], firstPass = [null,null,null]
+  const popcount = x => {
+    x -= (x >>> 1) & 0x55555555
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333)
+    return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24
+  }
+  assert.equal(gate.length, length+v+60)
+  const update = (x, y) => {
+    x[0] = (x[0] >>> 1) | (x[1] << 31)
+    x[1] = (x[1] >>> 1) | (y << 28)
+  }
+  // Load the next 61st lane. We compute the full 60-heap extension
+  // from the rules, even at delays beyond the certified lower bounds.
+  for (let d = -60; d <= length-shift; d++) {
+    const i = shift + d + 60
+    update(truth, +(reality.bits[at+i] === yes))
+    update(block, +(gate[i] === yes))
+    if (d < 0) continue
+    const idx = 2*(d%8), prev = 2*((d+7)%8)
+    for (let h = 0; h < 2; h++) {
+      const a = 2*((d+8-u)%8)+h, b = 2*((d+8-v)%8)+h
+      zeros[idx+h] = d < v ? 0xffffffff : ~(zeros[a] | zeros[b] | block[h])
+      ones[idx+h] = d < v ? 0 : ~(ones[a] | ones[b] | block[h])
+    }
+    if (d < 36) continue
+    const z0 = zeros[idx], z1 = zeros[idx+1]
+    const n0 = (zeros[prev] >>> 1) | (zeros[prev+1] << 31), n1 = zeros[prev+1] >>> 1
+    const tally = (lo, hi) => {
+      return popcount(z0 ^ lo) + popcount((z1 ^ hi) & 0x0fffffff)
+    }
+    const failures = [tally(truth[0],truth[1]),tally(ones[idx],ones[idx+1]),tally(n0,n1)]
+    for (let k = 0; k < 3; k++) {
+      if (d <= cap) least[k] = Math.min(least[k],failures[k])
+      if (!failures[k] && firstPass[k] === null) firstPass[k] = d
+    }
+  }
+  assert(least.every(x => x > 0))
+  assert(firstPass.every(x => x !== null && x > cap))
+
+  // Independently classify each restart by its state after a short
+  // prefix. Once a restart matches a representative, it stays matched.
+  // Read the last 150 offsets directly from that representative.
+  const representative = i => (reality.bits[at+i] === yes ? 1 : 0)
+  const run = (j, fill, len) => {
+    const row = new Uint8Array(len)
+    row.fill(fill,0,v)
+    for (let i = v; i < len; i++) row[i] = !(row[i-u] || row[i-v] || gate[j+i])
+    return row
+  }
+  const first = run(0,1,gate.length)
+  const route = Array.from({length:61}, (_, j) => [1,0].map(fill => {
+    const k = shift+j
+    const row = run(k,fill,48)
+    const fits = f => row.slice(48-v).every((bit,i) => bit === f(k+48-v+i))
+    const toFirst = fits(i => first[i]), toTruth = fits(representative)
+    assert.notEqual(toFirst,toTruth)
+    return toFirst
+  }))
+  const seen = [null,null,null]
+  for (let d = cap+1; d <= length-shift; ++d) {
+    const good = [true,true,true]
+    for (let j = 0; j < 60; ++j) {
+      const i = shift+j+d
+      if (first[i] === representative(i)) continue
+      if (route[j][0]) good[0] = false
+      if (route[j][0] !== route[j][1]) good[1] = false
+      if (route[j][0] !== route[j+1][0]) good[2] = false
+    }
+    for (let k = 0; k < 3; k++) if (good[k]) seen[k] ??= d
+  }
+  assert.deepEqual(firstPass,seen)
+  console.log({ shift, cap, tests, least, firstPass })
+}
+
 function game(u) {
   const v = 5-u
   const count = 2**v
@@ -146,10 +227,10 @@ function resetPair(u, gate, length) {
 function replay(u, start, length, expectedSeed, previousTime, groups, itinerary, counts) {
   const { v, count, yes, Word, seed, cache, exact, evaluate } = game(u)
   const last = start + BigInt(length-1)
-  const end = last + BigInt(v)
-  const gate = new Word(length+v)
+  const end = last + BigInt(v+60)
+  const gate = new Word(length+v+60)
   const result = evaluate(start, end, gate)
-  const reality = exact(end, length+v)
+  const reality = exact(end, length+v+60)
   const at = Number(start - reality.from)
   const odd = seed[v-1], even = yes ^ odd
 
@@ -203,7 +284,10 @@ function replay(u, start, length, expectedSeed, previousTime, groups, itinerary,
   }
   assert(vertex+v === length-1 || vertex+u === length-1)
   assert.deepEqual(hops, counts)
-  const words = resetPair(u, gate, length)
+  const [shift,cap] = u === 1 ? [12,3_694_247] :
+    length === 3_149_506 ? [14,3_149_423] : [5,3_926_015]
+  oneBit(u,v,yes,reality,at,gate,shift,length,cap)
+  const words = resetPair(u, gate.subarray(0,length+v), length)
   console.log({ u, v, start, last, length, actualSeed, previousTime, groups, hops, words,
     terminalMask: '0x'+result[length-1].toString(16), quotientRows: cache.size-1 })
 }

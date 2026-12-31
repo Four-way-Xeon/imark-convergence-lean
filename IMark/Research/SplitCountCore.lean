@@ -60,7 +60,8 @@ theorem Verified.local_test (proof : Verified s)
     have agree : SameFrom f g (b+t) := history (by omega) (by omega) hf hg (by omega)
       (fun j hj => Classical.byContradiction (fun bad => no ⟨j,hj,bad⟩))
     exact later (agree.later (by omega))
-  let x : Diagram s := ⟨proof.1,b,align,hb,f,g,rule,diff,by omega⟩
+  have lim : errors f g (b+s.offset) s.width ≤ s.width/2 := by omega
+  let x : Diagram s := ⟨⟨proof.1,b,align,hb,f,g,rule,diff⟩,lim⟩
   exact proof.2 x.env x.valid
 
 theorem errors_append (f g : Nat → Nat) (a n m : Nat) :
