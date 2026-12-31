@@ -13,6 +13,8 @@ lake build
 lake env lean Audit.lean
 lake env leanchecker IMark --verbose
 lake env lean --run Demo.lean
+lake env lean --run Tests.lean
+lake env lean --run Demo.lean 235 1000000000000000000
 ```
 
 `lake build` checks the proofs. [Audit.lean](Audit.lean) walks the transitive axiom dependencies of the headline declarations and fails if any are outside `propext`, `Classical.choice` and `Quot.sound`. The aggregate theorem `IMark.table_one` includes all eleven results. `leanchecker` replays the declarations using Lean's own kernel. The demo is optional and is not a proof step.
@@ -30,7 +32,9 @@ $targets = @(
     'IMark.subtract_coprime', 'IMark.no_coprime_no_convergence',
     'IMark.Pair.formula', 'IMark.Pair.value_eq', 'IMark.Pair.losing',
     'IMark.Pair.unique_four', 'IMark.Pair.unrestricted',
-    'IMark.Pair.reply_sound', 'IMark.Pair.reply_none'
+    'IMark.Pair.reply_sound', 'IMark.Pair.reply_none',
+    'IMark.classification_two', 'IMark.Fast.eval_correct',
+    'IMark.Fast.cache_size', 'IMark.fast235'
 )
 lake env leanexport IMark -- @targets > .lake/imark.ndjson
 lake env leanchecker-paranoid --from-export .lake/imark.ndjson

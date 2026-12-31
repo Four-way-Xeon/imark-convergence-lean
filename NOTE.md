@@ -75,6 +75,19 @@ Assume no $d\in D$ divides $s$. Then a uniform bound exists **if and only if** s
 
 The arithmetic construction is in [Arithmetic.lean](IMark/Arithmetic.lean) and the equivalence in [Classification.lean](IMark/Classification.lean). For instance $s=6,D=\{4,9\}$ fails the test despite having no common factor greater than one across all moves. The sufficient direction does not cover every game where a divisor divides $s$.
 
+### Two divisors, with no restriction on the step
+
+Suppose $D=\{d,e\}$ with $\gcd(s,e)=1$. Then the same convergence criterion holds even if $d\mid s$. Here is the whole additional argument. Choose $x$ among $a,a+s$ not divisible by $e$, possible since $e\nmid s$. Consider
+
+$$
+\begin{matrix}
+x & \longrightarrow & x+ds \\
+x+es & \longrightarrow & x+es+ds .
+\end{matrix}
+$$
+
+If all four were gates, the left column would have to use divisor $d$. Two positions $ds$ apart cannot both use $d$ since their quotients are $s$ apart and cannot both have value zero. Thus the right column must use $e$, impossible because its positions are $es$ apart. This gives $r=d+e+1$ in the run lemma. Swap $d,e$ if necessary. The converse follows from the same residue-class obstruction as above. See [`rectangle_bound` and `classification_two`](IMark/TwoDivisors.lean).
+
 ## 3. Exact constants for subtraction by one
 
 Two gates caused by the same divisor $d$ are at distance at least $2d\ge4$. Their quotients are distinct zeros and cannot be consecutive. Therefore $r=2$ works for two divisors and $r=3$ for three. With the least divisor $d$, the bounds become $4d+2$ and $5d+3$. This already gives four of the six two-divisor constants in the table. See [Spacing.lean](IMark/Spacing.lean).
@@ -137,3 +150,21 @@ $$
 Shifting a plane by $s$ propagates subtraction options. Spreading bit $i$ to position $di$ propagates division options, clearing the division signal at zero. [Bits.lean](IMark/Bits.lean) verifies these operations for every bit. [Certificate.lean](IMark/Certificate.lean) proves that satisfying the two equations makes the planes correct by induction on the heap size.
 
 The generator supplies two numerals. Their correctness is checked in the kernel, as is replay of the guesses. It suffices to take $N=\lfloor(a+c-1)/2\rfloor+1$ because only division followers must be queried. For the largest certificate this is 14,039 entries. A difference of codes proves unequal full values. None of the uniform upper bounds is inferred from a finite sample of starting heaps.
+
+## 7. Certified evaluation at a large heap
+
+[Fast.lean](IMark/Fast.lean) gives a memoized version of the window method for a single subtraction. For a proved bound $c$, the computation at $n>c$ requests all division followers of the positions in $(n-c,n]$. It then guesses a zero seed at $n-c$ and uses only the subtraction chain leading to $n$. The theorem `Fast.eval_correct` proves the output equals ordinary play. In particular, `IMark.fast235` specializes this to $c=12$ and $D=\{2,3,5\}$.
+
+There is a separate proof about the actual number of keys in the computed hash map. Let $N$ be the original heap, $p$ the product of divisors on a query path, and $n$ the current query. The invariant is
+
+$$
+n\le\lfloor N/p\rfloor\le n+c.
+$$
+
+If $q=m/d$ is an exact division request with $n-c<m\le n$, the discrepancy before division is at most $2c$. Dividing by $d\ge2$ preserves the invariant for $q,pd$. Each exponent in $p$ is bounded by the recursion fuel $\lfloor\log_2 N\rfloor+1$. For each such product there are at most $c+1$ integers in its interval. Counting tuples of exponents, even when they produce repeated products, gives
+
+$$
+|\mathrm{keys}|\le(c+1)(\lfloor\log_2 N\rfloor+2)^{|D|}\qquad(N\ge1).
+$$
+
+This is [`Fast.cache_size`](IMark/Size.lean). It bounds stored keys, not machine instructions. The number of keys is polynomial in the bit length for fixed rules. [Tests.lean](Tests.lean) compares the implementation against direct play and the first column of [NR, Table 2].
