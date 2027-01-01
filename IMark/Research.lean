@@ -29,6 +29,7 @@ import IMark.Research.EdgeRampCover
 import IMark.Research.EvenAlignedFour
 import IMark.Research.EvenAlignedTotal
 import IMark.Research.EvenAlignedTwo
+import IMark.Research.FifthStairSpectrum
 import IMark.Research.FirstGrid14
 import IMark.Research.FirstGridDensity23
 import IMark.Research.FivePairs

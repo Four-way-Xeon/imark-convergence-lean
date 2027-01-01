@@ -13,6 +13,8 @@
 
 划分完全由除数模 5 决定。对应的 Lean 定理是 [classify14 和 classify23](IMark/Research/RayFifthClass.lean)，命名空间 `IMark.Driven.Fifth`。
 
+对逐点收敛的分支，现已证明[全部起点的精确时间](STAIRS.md)。以下是其中一组便于直接书写的等式，另给出最后分歧的两个具体分值。
+
 ## 无穷多个起点的精确时间
 
 设 $d=6,11,16,\ldots$，取任意 $h\ge3$，写

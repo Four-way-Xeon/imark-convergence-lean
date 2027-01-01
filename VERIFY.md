@@ -244,6 +244,19 @@ node .\scripts\replay-table-stars.mjs
 
 The JavaScript check recomputes both starred rows over the paper program's one million starts. It checks every legal seed at the two unique maxima and independently tests 20,604 ordered interval products in bases 2, 3, 5 and 7. Add `--seeds` for the individual last-error seeds, or `--patterns` for the strings used in the OEIS comparison. Both flags work offline. These tests do not establish convergence.
 
+### Complete staircases with one divisor
+
+[STAIRS.md](STAIRS.md) derives the lookup rules and links to both sets of optimal affine bounds. The case $d=6$ has a single division rule. The two original starred rows have two division rules.
+
+~~~powershell
+lake build IMark.Research.FifthStairSpectrum
+lake env leanchecker IMark.Research.FifthStairSpectrum --verbose
+node .\scripts\replay-fifth-stairs.mjs
+node .\scripts\replay-fifth-stairs.mjs 6 145
+~~~
+
+The first Node.js command checks 400,020 cases by direct game evaluation and a backward calculation over every legal window. The second queries the formula at a single starting heap. The terminal window in a finite check must agree exactly with the true window. An unresolved legal seed makes the program fail.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
