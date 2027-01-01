@@ -17,7 +17,7 @@ open Tracks TwoWindows
 
 variable {x w B i j k y : Nat}
 
-private theorem Striped.side (h : Striped x w B) (hi : i ≤ w) (hj : j ≤ B) :
+theorem Striped.side (h : Striped x w B) (hi : i ≤ w) (hj : j ≤ B) :
     Z (place x i j+1) ↔ ¬ LeftRow x j := by
   have e := h.cells i j hi hj
   have d : 6 ∣ place x i j := Nat.dvd_mul_left_of_dvd (Nat.dvd_trans (by decide) h.dvd) _

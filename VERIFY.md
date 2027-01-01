@@ -40,10 +40,11 @@ Read [LongGame](IMark/LongGame.lean) first. In the convergence definition the tw
 
 ## Optional independent calculations
 
-The default build needs neither Node.js nor an external solver. With Node.js 22 or later the following commands, run from the repository root, exercise the separate [outcome replay](scripts/replay-rays.mjs) and [certificate generator](scripts/reproduce-confinement.mjs).
+The default build needs neither Node.js nor an external solver. With Node.js 22 or later the following commands, run from the repository root, exercise the separate [outcome replay](scripts/replay-rays.mjs), [numerical replay](scripts/replay-full.mjs) and [certificate generator](scripts/reproduce-confinement.mjs).
 
 ```powershell
 node .\scripts\replay-rays.mjs
+node .\scripts\replay-full.mjs
 $solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
 node .\scripts\reproduce-confinement.mjs $solver
 ```
@@ -102,6 +103,17 @@ node .\scripts\reproduce-one-bit.mjs $solver 14
 node .\scripts\reproduce-one-bit.mjs $solver 23
 node .\scripts\reproduce-rough.mjs $solver
 node .\scripts\reproduce-column14.mjs $solver
+node .\scripts\reproduce-mirror17.mjs $solver
+node .\scripts\reproduce-baseline17.mjs $solver
+node .\scripts\reproduce-neighbours-left.mjs $solver
+node .\scripts\reproduce-orbit23.mjs $solver
+node .\scripts\reproduce-neighbours-right.mjs $solver
+node .\scripts\reproduce-quad.mjs $solver 14
+node .\scripts\reproduce-thirty-pattern.mjs $solver 14
+node .\scripts\reproduce-thirty-pattern.mjs $solver 14 --two
+node .\scripts\reproduce-quad.mjs $solver 23
+node .\scripts\reproduce-thirty-pattern.mjs $solver 23
+node .\scripts\reproduce-thirty-pattern.mjs $solver 23 --two
 node .\scripts\reproduce-sample30.mjs $solver
 ```
 
@@ -156,6 +168,16 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Copies` | Opening words on smooth squares, two-window diversity and five consecutive hits |
 | `ProjectionBounds` | Half-scale density and reductions to starts of weight zero or one |
 | `Strips` | Neighbours, missing residues, three rows and a ternary chain |
+| `Repetitions` | Four copies, ten patterns, exact counts and shift disagreements |
+| `Seventeen` | Common progression, two densities and first-game propagation |
+| `Thirds` | Triple-scale descent and paired win tests |
+| `Near` | Exact numerical jumps and the third-scale profile |
+| `ScaleGaps` | Empty blocks, floor projections and necessary budgets |
+| `TwoBases` | Multiplicative independence and general rank descent |
+| `Sides` | Neighbour strips, patches and observable resets |
+| `Shaded` | Consequences of deep patches and automaticity |
+| `Observers` | Opening copies and observable reset conditions |
+| `HalfOrbit` | A band of centres and the two-offset test |
 | `Earlier` | Earlier table results, general games, formulas and algorithms |
 
 [Check-Exports.ps1](Check-Exports.ps1) lists the exact roots and writes each export and its configuration under `.lake`. It invokes the four checkers successively and stops at the first nonzero exit code. Nanoda uses the strict three-axiom list. Both `con-leche` and `con-ron` run with `--verified`. The thread argument controls Nanoda and those two tools. The groups can overlap and the large certificates can take much longer to cross-check than to build. They cover the selected declarations and their dependencies, not every declaration in the project.

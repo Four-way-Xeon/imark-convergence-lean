@@ -1,6 +1,6 @@
 # Exact values and three long zero-indicator paths
 
-[The Lean entry point](IMark/Extremes.lean) gives the exact fixed-start times for full numerical agreement. To check the zero indicators independently, run `node .\scripts\replay-rays.mjs` with Node.js 22 or later from the repository root. [This script](scripts/replay-rays.mjs) reads no other files. It recomputes every division input it needs from the rules of the game. The last few **numerical** steps are checked in Lean only.
+[The Lean entry point](IMark/Extremes.lean) gives the exact fixed-start times for full numerical agreement. To check the zero indicators independently, run `node .\scripts\replay-rays.mjs` with Node.js 22 or later from the repository root. [This script](scripts/replay-rays.mjs) reads no other files. It recomputes every division input it needs from the rules of the game. The separate [numerical replay](scripts/replay-full.mjs) recomputes the complete scores from the rules. Run `node .\scripts\replay-full.mjs` to verify the jumps, the common end times and the two equalities below.
 
 Let $P(n)$ be 1 when the true Grundy value is zero. An exact division by 2 or 3 that reaches a true zero blocks a zero at the current heap. With $H$ denoting this block, every zero-indicator trace obeys
 
@@ -41,6 +41,26 @@ Let $F$ be the least nonnegative offset for which all legal trajectories give id
 | $3B$ | 3,926,101 | **3,926,109** | 8 | 2 | 3 |
 
 There are legal histories of both types. The [`Numerical` structure](IMark/Research/SparseFull.lean) combines the last-value formula and permanent agreement. Its `exact` theorem proves minimality. For $A$ the last distinction travels from $m$ through $m+4$ to $m+8$. For $3B$ one tracks the presence of value one at $m+3$, then the value at $m+6$ and finally $m+8$. For $B$ the two histories already agree from $m+3$ onwards. The proofs track just enough nearby numerical information to check the final common update window. See [`SparseFull14`](IMark/Research/SparseFull14.lean) and [`SparseFull23`](IMark/Research/SparseFull23.lean).
+
+### Exact numerical jumps
+
+| Anchor | $F(a-1)$ | $F(a)$ | Increase | Proof |
+|---|---:|---:|---:|---|
+| $A$ | 26 | 3,694,354 | 3,694,328 | [AdjacentFull14](IMark/Research/AdjacentFull14.lean) |
+| $B$ | 16 | 3,149,508 | 3,149,492 | [AdjacentFull23](IMark/Research/AdjacentFull23.lean) |
+| $3B$ | 25 | 3,926,109 | 3,926,084 | [NestedFull23](IMark/Research/NestedFull23.lean) |
+
+Let $x=B-766994$ and $n=3x$. In the third row $n=a-1$. Both floor quotients by 2 and by 3 stay the same from $n$ to $n+1$, although the available divisions change. For every integer $0\le t\le3926099$ the [exact profile](IMark/Research/NestedFull23.lean) is
+
+$$
+F(n+t)=\begin{cases}25&t=0,\\3926110-t&t>0,\end{cases}
+\qquad
+F(\lfloor(n+t)/3\rfloor)=1712028-\lfloor t/3\rfloor .
+$$
+
+The two times agree only for $t=3321122,3321123$. These finite profiles do not establish unbounded jumps.
+
+For an independent calculation the numerical replay uses base-five memories and propagates their set until every admissible seed agrees. Each exact quotient interval is computed by the same procedure at smaller heaps, with a direct prefix as base case. To check the millions of starts with a common last disagreement $e-1$, the script carries a table backwards. Each entry gives the output at $e-1$ and the memory after $e+v-1$. For every start, the final memories must be identical and the outputs at $e-1$ must differ for at least two legal seeds.
 
 ### Reset words and consecutive starting heaps
 

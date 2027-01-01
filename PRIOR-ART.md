@@ -1,9 +1,5 @@
 # Sources and scope
 
-### Single observations and periodic tables
-
-I searched arXiv full text and the wider web again on 2026-12-31 for the authors, the paper identifier, convergence from guessed values, one-bit outcome tests, automaticity, the two subtraction pairs and the large numerical bounds. The relevant results included the [convergence paper](https://arxiv.org/abs/2503.23196), [Some i-Mark games](https://arxiv.org/abs/2007.00721), and the separate gap problem noted above. I found no matching resolution of the starred rows or matching i-Mark statement of the [single-delay tests](ONEBIT.md) or [periodic-table criterion](PROBES.md). A general counting or covering argument can have precedents under different terminology. The specific statements proved here include the game rules, quantifiers, sampling positions and transfer bounds.
-
 Literature and public-code check conducted on 2026-12-31. The reference for table numbers and conventions is **arXiv:2503.23196v1**. Section and theorem numbers can differ in the journal edition.
 
 ## Primary sources
@@ -66,5 +62,11 @@ The [three additional witnesses](RAYS.md) were found by examining windows near p
 ### Accuracy, residues and counts
 
 Further arXiv full-text, web and GitHub code searches on 2026-12-31 combined the authors' names and paper identifier with uniform convergence, outcome accuracy, density, multiples of sixty, the two starred pairs and the numerical bounds. I found no matching solution to either starred row or the [game-specific accuracy tests](ACCURACY.md) in the results reviewed. The independently published [Grundy-value-three gap work](https://github.com/1337isnot1337/solved-conjectures/tree/e68cb248dd59feb96c6c278a80d44930f5b14be8/results/imark-grundy-three-gap) concerns another question. A search for the frequency of a particular value is distinct from asking when all predictions agree.
+
+### Single observations and periodic tables
+
+I searched arXiv full text and the wider web again on 2026-12-31 for the authors, the paper identifier, convergence from guessed values, one-bit outcome tests, automaticity, the two subtraction pairs and the large numerical bounds. The relevant results included the [convergence paper](https://arxiv.org/abs/2503.23196), [Some i-Mark games](https://arxiv.org/abs/2007.00721), and the separate gap problem noted above. I found no matching resolution of the starred rows or matching i-Mark statement of the [single-delay tests](ONEBIT.md) or [periodic-table criterion](PROBES.md). A general counting or covering argument can have precedents under different terminology. The specific statements proved here include the game rules, quantifiers, sampling positions and transfer bounds.
+
+The finite count used in [ProbeCover](IMark/Research/ProbeCover.lean) has a classical interpretation. A target word of length $N$ over $q$ letters excludes $(q-1)^N$ words which disagree everywhere, a Hamming sphere of radius $N$. When $A(q-1)^N<q^N$, the $A$ spheres cannot cover the whole space. This is the volume bound for the inverse football pool problem. See [Brink, Definition 1 and equation (1)](https://cs.uwaterloo.ca/journals/JIS/VOL14/Brink/brink3.pdf#page=2), [Adriaensen et al. on skirting sets](https://arxiv.org/abs/2602.01080), and [Kuang and Wang on the ternary case](https://arxiv.org/abs/2608.13252). The application here involves the low-complexity dictionary of legal i-Mark plays, repeated simultaneous hits on consecutive restarts, and the recovery of the full synchronization property.
 
 A source search can miss unpublished work and unindexed repositories. No result here should be interpreted as a claim of priority or a prize.

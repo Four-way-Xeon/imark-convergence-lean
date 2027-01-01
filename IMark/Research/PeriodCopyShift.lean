@@ -68,7 +68,7 @@ private theorem align (he : 0 < e) (hp : Nat.Coprime p N)
   rw [Nat.mul_assoc e i, Nat.mul_assoc e N]
   omega
 
-private theorem shift (h : Segment u v a b p) (hx : a ≤ x)
+theorem shift (h : Segment u v a b p) (hx : a ≤ x)
     (hi : x+n*p ≤ b) : value u v x = 0 ↔ value u v (x+n*p) = 0 := by
   induction n with
   | zero => simp
@@ -186,7 +186,7 @@ theorem carry (g : Row u v) (h : Segment u v a b p)
   · rw [show x+(216-v) = x+211+u by omega]
     exact Tracks.add_u_ne (by omega) hz
 
-private theorem agree {s i j : Nat} (h : Segment u v a b p)
+theorem agree {s i j : Nat} (h : Segment u v a b p)
     (li : a ≤ s+i*p) (hi : s+i*p ≤ b) (lj : a ≤ s+j*p) (hj : s+j*p ≤ b) :
     value u v (s+i*p) = 0 ↔ value u v (s+j*p) = 0 := by
   rcases Nat.le_total i j with ij | ji
@@ -301,7 +301,7 @@ theorem bound (g : Row u v) (h : Segment u v a b p)
     omega
   omega
 
-private theorem count {W : Nat} (hw : 0 < W)
+theorem count {W : Nat} (hw : 0 < W)
     (miss : ∀ a, ¬Segment u v a (a+W-1+p) p) (A N : Nat) :
     N/W ≤ total (defect u v p) A N := by
   let f := defect u v p
