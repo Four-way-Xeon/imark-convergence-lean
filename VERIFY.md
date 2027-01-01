@@ -257,6 +257,23 @@ node .\scripts\replay-fifth-stairs.mjs 6 145
 
 The first Node.js command checks 400,020 cases by direct game evaluation and a backward calculation over every legal window. The second queries the formula at a single starting heap. The terminal window in a finite check must agree exactly with the true window. An unresolved legal seed makes the program fail.
 
+### Persistent paths, common counts and inverse arrays
+
+[BRANCHES.md](BRANCHES.md) traces 392,606 nonmerging paths. [RAY-BIRTH.md](RAY-BIRTH.md) and [RAY-EXIT.md](RAY-EXIT.md) treat the other subtraction pair. [COMMONRAY.md](COMMONRAY.md) combines the estimates. The inverse-array results separate abstract recurrent solutions from limits reached by the true game. See [the five profiles](PALETTE-INVERSE.md), [the fifth offset](QUIET-INVERSE.md) and [the boundary criterion](INVERSE-TAIL.md).
+
+~~~powershell
+lake build IMark.Research.CommonRayBranch IMark.Research.InverseTail14Frame IMark.Research.InverseTailFrame
+$solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
+foreach ($name in @('branch23','branch-low','inverse-palette','inverse-tail','inverse-tail14')) {
+  node ".\scripts\reproduce-$name.mjs" $solver
+  if ($LASTEXITCODE -ne 0) { throw $name }
+}
+node .\scripts\replay-ray-birth.mjs
+node .\scripts\replay-ray-exit.mjs
+~~~
+
+The first five scripts reconstruct saved resolution certificates. The final two check the affine clauses and sample counts directly. All seven are optional.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.

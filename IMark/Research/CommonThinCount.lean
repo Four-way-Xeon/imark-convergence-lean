@@ -34,7 +34,7 @@ private theorem weaken (A N d : Nat) : wins A N ≤ wins A (N+d) := by
   rw [total_add]
   omega
 
-private theorem upper (A N : Nat) : total window A N ≤ 5*wins A (N+4) := by
+theorem upper (A N : Nat) : total window A N ≤ 5*wins A (N+4) := by
   have h (j : Nat) (hj : j≤4) : total bit (A+j) N ≤ wins A (N+4) := by
     apply Nat.le_trans (shift A N j)
     have e := weaken A (N+j) (4-j)
