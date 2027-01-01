@@ -204,6 +204,18 @@ node .\scripts\reproduce-pulse-forty.mjs (Join-Path (lean --print-prefix) 'bin\c
 
 The export groups are `ExactRuns`, `ColumnsForty`, `Interlaced`, `QuadraticWeight`, `ShiftAlternative`, `Inverted` and `FivePositions`.
 
+### Sharp deadlines and query complexity
+
+The [local results](RUN-DEADLINES.md) use export groups `RunMerge` and `SevenQueries`. The first Node.js check enumerates all 98,770 triples directly. The other two rebuild the certificates with the bundled solver.
+
+```powershell
+lake build IMark.Research.PulseMergeFull IMark.Research.PulseSevenOptimal IMark.Research.PulseSevenJump
+node .\scripts\replay-run-deadlines.mjs
+$solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
+node .\scripts\reproduce-pulse-seven.mjs $solver
+node .\scripts\reproduce-pulse-merge.mjs $solver
+```
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.

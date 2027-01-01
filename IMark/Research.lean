@@ -88,9 +88,12 @@ import IMark.Research.ProbeWindows
 import IMark.Research.PulseAfterGiant
 import IMark.Research.PulseDifference
 import IMark.Research.PulseFortyPeriod
+import IMark.Research.PulseMergeFull
 import IMark.Research.PulseReachCount
 import IMark.Research.PulseRunSpectrum
 import IMark.Research.PulseRuns
+import IMark.Research.PulseSevenJump
+import IMark.Research.PulseSevenOptimal
 import IMark.Research.PulseTriple
 import IMark.Research.QuotientFrontier
 import IMark.Research.QuotientRatio
