@@ -26,6 +26,7 @@ import IMark.Research.Edge23Line
 import IMark.Research.EdgeRampCover
 import IMark.Research.FirstGrid14
 import IMark.Research.FirstGridDensity23
+import IMark.Research.FivePairs
 import IMark.Research.FlankCounts
 import IMark.Research.FlankGap
 import IMark.Research.FlankTriple
@@ -44,6 +45,8 @@ import IMark.Research.HalfTiles14
 import IMark.Research.HalfTiles23
 import IMark.Research.IndependentStars
 import IMark.Research.IntervalAll
+import IMark.Research.InverseOpening
+import IMark.Research.InverseRank
 import IMark.Research.LaneGrid
 import IMark.Research.Local23
 import IMark.Research.Neighbours23Alternating
@@ -84,7 +87,9 @@ import IMark.Research.ProbeOverlap
 import IMark.Research.ProbeWindows
 import IMark.Research.PulseAfterGiant
 import IMark.Research.PulseDifference
+import IMark.Research.PulseFortyPeriod
 import IMark.Research.PulseReachCount
+import IMark.Research.PulseRunSpectrum
 import IMark.Research.PulseRuns
 import IMark.Research.PulseTriple
 import IMark.Research.QuotientFrontier
@@ -96,6 +101,8 @@ import IMark.Research.RayAutomatic
 import IMark.Research.RayCounts
 import IMark.Research.RayFloorTest
 import IMark.Research.RayGridDensity
+import IMark.Research.RayInterlace14Sharp
+import IMark.Research.RayInterlace14Table
 import IMark.Research.RayMinimum
 import IMark.Research.RayOneClass
 import IMark.Research.RayPointwiseExamples
@@ -110,6 +117,7 @@ import IMark.Research.RayTight
 import IMark.Research.RayWeightBit
 import IMark.Research.RayWeightCertificate
 import IMark.Research.RayWeightExtract
+import IMark.Research.RayWeightFactors
 import IMark.Research.RayWeightFrequent
 import IMark.Research.RayWeightObservation
 import IMark.Research.RayWeightParity
@@ -150,6 +158,7 @@ import IMark.Research.ThirdAligned
 import IMark.Research.Thirty
 import IMark.Research.ThirtyDefects
 import IMark.Research.ThirtyMass
+import IMark.Research.ThirtyStepAny
 import IMark.Research.ThirtyStepShifts
 import IMark.Research.ThreeBridge23
 import IMark.Research.Tiles14

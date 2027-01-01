@@ -1,11 +1,12 @@
 # 不同采样列上的输赢变化
 
-[首页](README.md) · [采样判据](PULSES.md) · [定间距差异](IMark/Research/PulseDifference.lean) · [连续段](IMark/Research/PulseRuns.lean)
+[首页](README.md) · [采样判据](PULSES.md) · [定间距差异](IMark/Research/PulseDifference.lean) · [连续段](IMark/Research/PulseRuns.lean) · [两端截断的全部见证](IMark/Research/PulseRunSpectrum.lean)
 
 运行以下命令可分别检查定理和重建命题证书。脚本依赖 Node.js 22 以上和 CaDiCaL 3.0.1，默认逐字比对、只读不写，支持 `--help`、`--stats`、`--stdout`。
 
 ```powershell
-lake build IMark.Research.PulseDifference IMark.Research.PulseRuns
+lake build IMark.Research.PulseDifference IMark.Research.PulseRunSpectrum
+node .\scripts\replay-run-spectrum.mjs
 node .\scripts\reproduce-pulse-difference.mjs (Join-Path (lean --print-prefix) 'bin\cadical.exe')
 node .\scripts\reproduce-pulse-runs.mjs (Join-Path (lean --print-prefix) 'bin\cadical.exe')
 ```
@@ -41,11 +42,24 @@ $$
 | 减 1、4 | 必败 | 2 | 15079 |
 | 减 1、4 | 必胜 | 9 | 2105085 |
 | 减 2、3 | 必胜 | 6 | 81383 |
-| 减 2、3 | 必败 | 6 或 7 | 29777，达到长度 6 |
+| 减 2、3 | 必败 | 7 | 87146276884 |
 
-* `attained14`、`attained23_wins`、`attained23_losses`。前三行给出了全部可能的连续长度。最后一行长度不超过 7，且能否达到 7 等价于某个 $432t+340$ 是六个连续必败样本的起点。
-* `six23`、`seven23_iff`、`seven23_residue`。第二局若从 $n$ 开始的六个样本都必败，则 $n\bmod3=2$，或者 $n\bmod432=340$ 且第七个样本也必败。反过来，如果连续七个样本必败，后六个样本的起点属于上面两种余数之一，所以第一个起点只能是模 432 余 340 的例外。长度 7 能否实现仍未确定。
+* `attained14`、`attained23` 给出全部可能的连续长度。两局上界分别为必败 2、7 和必胜 9、6。
+* `six23`、`seven23_iff`、`seven23_residue`。第二局若从 $n$ 开始的六个样本都必败，则 $n\bmod3=2$，或者 $n\bmod432=340$ 且第七个样本也必败。反过来，如果连续七个样本必败，后六个样本的起点属于上面两种余数之一，所以第一个起点只能是模 432 余 340 的例外。任意两个七连败起点的编号差至少是 432，见 `seven_spacing`。
 
 22 个分支分别使用局部归结证书，小商的情况用开局的前 2304 位另行验证。对第二局连续六个必败样本，先排除模 3 余 2 以外的若干余数，然后在模 12、36、72、216、432 下依次把剩余起点限制为余 4、16、52、124、340。最后一份证书证明在该余数下六连败会自动延伸。
+
+### 每个更短的长度也能完整出现
+
+把某一段的左右相邻样本都限定成相反的输赢，可以排除只截取较长连续段的一部分的情形。即使加上这个条件，表中四行各自的可能长度仍恰好是 1 到最大值的所有整数。四行共 24 个见证，见 [spectrum14 与 spectrum23](IMark/Research/PulseRunSpectrum.lean)。其中两组尤其靠后。
+
+| 游戏 | 采样下标 $n$ | 首堆 $6n+5$ | 带左右邻居的结果，1 表示必败 |
+|---|---:|---:|---|
+| 减 1、4，恰好 8 连胜 | 1,125,569,901 | 6,753,419,411 | `1000000001` |
+| 减 2、3，恰好 7 连败 | 87,146,276,884 | 522,877,661,309 | `011111110` |
+
+寻找第二行时，先由模 432 限制写成 $n=432k+340$。如果七处都必败，除法和减法会迫使某些商数位置具有给定输赢。分块递推先用这些必要条件筛选，再核对留下的起点。此次见证取 $k=201727492$。最大长度的证明只需见证本身和普遍上界，无须相信筛选过程，也没有声称所列起点最小。
+
+[独立复算](scripts/replay-run-spectrum.mjs)使用 0 和 1 分别表示必胜、必败。检查大堆时，它递归计算两种除法要读的窗口，再让所有可能的起始输赢状态穿过一段更早的区间。若末状态还不相同，就延长区间重试。给出的答案因此与真实开局一致。Lean 另行检查有限依赖图，见 [七连败证书](IMark/Research/PulseRunsExamples.lean)。
 
 上述最长连续长度和密度都不需要周期假设，也没有据此判定任一星号游戏是否存在统一收敛上界。

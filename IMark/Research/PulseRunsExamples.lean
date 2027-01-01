@@ -54,6 +54,17 @@ set_option maxHeartbeats 4000000 in
 theorem loss23 : Run 2 29777 6 true :=
   read (by decide) loss23Data (by decide +kernel)
 
+-- The requested interval starts at twelve times the sample index.
+-- Its division by two contains all seven losing samples.
+set_option maxHeartbeats 18000000 in
+private def sevenData : List Line :=
+  (sparse% 2 3 from 1045755322608 length 84 seeds 0,0).1
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 18000000 in
+theorem seven : Run 2 87146276884 7 true :=
+  read (by decide) sevenData (by decide +kernel)
+
 private def win23Data : List Line :=
   (sparse% 2 3 from 976596 length 72 seeds 0,0).1
 

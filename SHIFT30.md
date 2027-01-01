@@ -50,4 +50,21 @@ $$
 
 因此对每个这样的固定平移量，两个低分合起来的变化位置有正下密度，完整分值的变化位置也有正下密度。这里包含许多 5 的倍数。无法只从这个不等式推出零分指标本身有正的变化密度。[Lean 证明](IMark/Research/ThirtyStepShifts.lean)
 
-在仓库根目录运行 `lake build IMark.Research.ThirtyStepShifts` 即可构建本节定理及前面的五个模块。
+## 混合平移和任意正步长
+
+对任意正整数 $p$，不再要求 $12\nmid p$ 或 $18\nmid p$。每个起点 $x$ 都至少出现下列现象之一。
+
+* 某个 $2^i\le4p$ 和 $0\le t\le2704+71p$ 使 $2^ix+t$ 与其后 30 格的输赢不同。
+* 某个 $2^i\le2p$ 和 $0\le t\le70p$ 使 $2^ix+t$ 与其后 $p$ 格的“是否为 1 分”不同。
+
+两种变化点的并有正下密度。若只看后移 30 的胜负变化且它没有正下密度，则投影权重无界，从而无统一收敛上界。此时对每个正步长 $p$，“是否为 1 分”后移 $p$ 的变化都有正上密度。见 [ThirtyStepAny](IMark/Research/ThirtyStepAny.lean)。
+
+若坚持只用同一个 $p$，也能无条件保证很多变化。记 $D_p(N)$ 为所有 $n<N$ 中，$n$ 和 $n+p$ 在 0 分或 1 分的判断上不同、且 $p$ 整除 $n,n+1,n+2$ 至少一个的位置数。则
+
+$$
+3^k(5p+1)\le2N+5p+1\quad\Longrightarrow\quad D_p(N)\ge k.
+$$
+
+因此 0 分和 1 分合起来不可能有最终周期。这里的证明只需知道，在任意正的 6 倍数 $n$，将 $n$ 与 $n/2$ 同步向前移动 0、1、2 格，并将 $n$ 与 $n/3$ 同步向前移动 0、1 格，五对之中至少一对的低分指标不同。见 [FivePairs](IMark/Research/FivePairs.lean)。
+
+在仓库根目录运行 `lake build IMark.Research.ThirtyStepAny IMark.Research.FivePairs` 即可构建本节及前面的定理。

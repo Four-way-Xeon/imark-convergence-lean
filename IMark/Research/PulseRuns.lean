@@ -6,10 +6,10 @@ import IMark.Research.PulseRunsExamples
 
 In game 1,4 the exact maxima are two consecutive losing samples and
 nine consecutive winning samples. In game 2,3 the exact maximum for
-winning samples is six. For losing samples it is six or seven.
+winning samples is six. For losing samples it is seven.
 A seventh loss is equivalent to a six-loss run starting off the
 ordinary residue 2 modulo 3. Every such exception must start at
-340 modulo 432. Existence of an exception is left open.
+340 modulo 432. A certified example starts at index 87146276884.
 -/
 
 namespace IMark.Long.Pulse.Sixth
@@ -123,8 +123,7 @@ theorem attained23_wins (k : Nat) : (∃ n, Run 2 n k false) ↔ k ≤ 6 := by
     exact Nat.le_of_not_gt (fun gt => no_seven_wins23 n (h.shorten gt))
   exact fun le => ⟨_,Examples.win23.shorten le⟩
 
-/-- The remaining question about maximum loss length uses just one
-residue class and six positions instead of seven. -/
+/-- A test for an attained loss length using one residue class. -/
 theorem attained23_losses (k : Nat) :
     (∃ n, Run 2 n k true) ↔
       k ≤ 6 ∨ (k = 7 ∧ ∃ t, Run 2 (432*t+340) 6 true) := by
@@ -142,5 +141,23 @@ theorem attained23_losses (k : Nat) :
   rintro (le|⟨rfl,t,h⟩)
   · exact ⟨_,Examples.loss23.shorten le⟩
   exact ⟨_,(seven23_iff _).mpr ⟨h,by omega⟩⟩
+
+/-- Both longest runs and all shorter lengths, with no condition on the adjacent samples. -/
+theorem attained23 (k : Nat) (loss : Bool) :
+    (∃ n, Run 2 n k loss) ↔ k ≤ (if loss then 7 else 6) := by
+  cases loss with
+  | false => exact attained23_wins k
+  | true =>
+    change (∃ n, Run 2 n k true) ↔ k≤7
+    constructor
+    · rintro ⟨n,h⟩
+      exact Nat.le_of_not_gt (fun gt => no_eight23 n (h.shorten gt))
+    exact fun le => ⟨87146276884,Examples.seven.shorten le⟩
+
+theorem seven_spacing {m : Nat} (h : Run 2 n 7 true) (g : Run 2 m 7 true)
+    (lt : n<m) : n+432 ≤ m := by
+  have := seven23_residue h
+  have := seven23_residue g
+  omega
 
 end IMark.Long.Pulse.Sixth

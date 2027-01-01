@@ -190,6 +190,20 @@ node .\scripts\reproduce-edge23.mjs $solver
 
 The export groups are `ShortCatalogue`, `AfterCentre`, `PulseLengths`, `ExactOrders`, `Neighbours`, `LocalEdges` and `PeriodThirty`.
 
+### Exact run lengths and inverse limits
+
+[All 24 run examples](RUNS.md) include both neighbours. The large witnesses use sparse quotient windows. [The single-column bound](FORTY.md) uses eight further certificate files. The [inverse-limit criterion](INVERSE.md) requires joint realizability of each finite box by actual games. A formal solution of the abstract recurrence alone would not suffice.
+
+```powershell
+lake build IMark.Research.PulseRunSpectrum IMark.Research.PulseFortyPeriod
+lake build IMark.Research.InverseOpening IMark.Research.InverseRank IMark.Research.FivePairs IMark.Research.ThirtyStepAny
+lake build IMark.Research.RayWeightFactors IMark.Research.RayInterlace14Sharp IMark.Research.RayInterlace14Table
+node .\scripts\replay-run-spectrum.mjs
+node .\scripts\reproduce-pulse-forty.mjs (Join-Path (lean --print-prefix) 'bin\cadical.exe')
+```
+
+The export groups are `ExactRuns`, `ColumnsForty`, `Interlaced`, `QuadraticWeight`, `ShiftAlternative`, `Inverted` and `FivePositions`.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
