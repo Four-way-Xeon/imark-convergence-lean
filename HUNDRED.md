@@ -20,7 +20,7 @@ $$
 | 每个 $N\ge243$ | $5A(N)+10j\le2N$ | $5A(N)+10j\le2N$ |
 | 每个 $N\ge1$，允许一个固定加性误差 | $L(N)\ge1000j-C_1$ | $L(N)\ge1500j-C_2$ |
 
-第一行的 [explicit_prefix](IMark/Research/RayWindow.lean) 给出了可直接使用的数字。第二行的 [prefix1000 和 prefix1500](IMark/Research/RayMinimum.lean) 在本证明中只给出 $C_1,C_2$ 的存在性。所有式子都能用 $3^j\le N$ 表述，Lean 不需要实数对数。
+第一行的 [explicit_prefix](IMark/Research/RayWindow.lean) 给出了可直接使用的数字。第二行的 [prefix1000 和 prefix1500](IMark/Research/RayMinimum.lean) 在本证明中只给出 $C_1,C_2$ 的存在性。后续的[显式估计](SLOPES.md)已证明可以取 $C_1=8\,790\,010\,000$ 和 $C_2=38\,812\,515\,000$。所有式子都能用 $3^j\le N$ 表述，Lean 不需要实数对数。
 
 若某个起点的猜测永远不能纠正，此前已知 $L(N)=pj+O(1)$。[新的限制](IMark/Research/RayMinimum.lean) 是第一局 $p=10r,\ r\ge100$，第二局 $p=5r,\ r\ge300$。下面解释有限观测为什么能约束最终的斜率。
 

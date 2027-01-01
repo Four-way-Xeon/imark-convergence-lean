@@ -1,3 +1,4 @@
+import IMark.Research.RayHeight
 import IMark.Research.Waves23
 import IMark.Research.Later23
 
@@ -27,27 +28,17 @@ def event (n : Nat) := L (10*n)
 private def High (N : Nat) : Prop :=
   ∀ x, N ≤ x → 5 ∣ x → Zone x 2000
 
-private theorem raises (h : NoFive) (k : Nat) :
-    ∃ N, ∀ x, N ≤ x → 5 ∣ x → k ≤ weight 2 3 x := by
-  obtain ⟨b, hb⟩ := h
-  induction k with
-  | zero => exact ⟨0, fun _ _ _ => Nat.zero_le _⟩
-  | succ k ih =>
-    obtain ⟨a, ha⟩ := ih
-    refine ⟨3*a+b+10, ?_⟩
-    intro x hx hd
-    have h₂ := ha (half x) (by unfold half; omega) (by unfold half; omega)
-    have h₃ := ha (third x) (by unfold third; omega) (by unfold third; omega)
-    rw [weight_eq (hb x (by omega) hd)]
-    omega
-
-private theorem eventually_high (h : NoFive) : ∃ N, High N := by
-  obtain ⟨b, hb⟩ := raises h 2000
-  refine ⟨b+10001, ?_⟩
+private theorem high_at (N : Nat)
+    (h : ∀ x, N ≤ x → 5 ∣ x → value 2 3 x ≠ 0) :
+    High (3^2000*(N+5)+10001) := by
   intro x hx hd
   refine ⟨by omega, ?_⟩
   intro y hy _ hr
-  apply hb y <;> omega
+  exact weight_after h 2000 y (by omega) (by omega)
+
+private theorem eventually_high (h : NoFive) : ∃ N, High N := by
+  obtain ⟨N,hn⟩ := h
+  exact ⟨_,high_at N hn⟩
 
 private theorem High.nz (h : High b) (hx : b ≤ x) (hd : 5 ∣ x) :
     value 2 3 x ≠ 0 :=
@@ -262,9 +253,8 @@ structure Law (b : Nat) : Prop where
   three : ∀ n, b ≤ n → (value 2 3 (5*n+3) = 0 ↔ ¬ R (5*n) ∧
     (¬ 2 ∣ n → ¬ L (5*((n+1)/2))) ∧ (3 ∣ n → ¬ R (5*(n/3))))
 
-theorem classify (h : NoFive) : ∃ b, Law b := by
-  obtain ⟨b,hb⟩ := eventually_high h
-  refine ⟨4*b+40, by omega, ?_, ?_, ?_, ?_, ?_, ?_⟩
+private theorem law_of_high (hb : High b) : Law (4*b+40) := by
+  refine ⟨by omega, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact fun n hn => hb.nz (by omega) (by omega)
   · exact fun n hn => event_rule hb (by omega)
   · exact fun n hn => odd_rule hb hn
@@ -275,6 +265,23 @@ theorem classify (h : NoFive) : ∃ b, Law b := by
     · exact iff_of_false (fun z => by have := (hr.mp z).1; omega) (fun z => he z.1)
   · exact fun n hn => two_rule hb (by omega)
   · exact fun n hn => three_rule hb (by omega)
+
+/-- Explicit starting index of the ray law given a cutoff for centre hits. -/
+def tailStart (N : Nat) := 4*(3^2000*(N+5)+10001)+40
+
+theorem tailStart_le (N : Nat) (hn : 1 ≤ N) : tailStart N ≤ 3^3000 * N := by
+  unfold tailStart
+  omega
+
+set_option exponentiation.threshold 3000 in
+/-- The classification with a computable starting index. -/
+theorem classify_at (N : Nat) (h : ∀ x, N ≤ x → 5 ∣ x → value 2 3 x ≠ 0) :
+    Law (tailStart N) :=
+  law_of_high (high_at N h)
+
+theorem classify (h : NoFive) : ∃ b, Law b := by
+  obtain ⟨N,hn⟩ := h
+  exact ⟨_,classify_at N hn⟩
 
 /-- Centres come from finitely many seeds by repeated multiplication by three. -/
 def Ray (b n : Nat) : Prop :=

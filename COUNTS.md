@@ -45,6 +45,8 @@ $$
 
 下界见 [interval14 和 interval23](IMark/Research/RayMinimum.lean)。这两行各自也能推出逐点失败。第一行见 [Balance](IMark/Research/Transfer14Balance.lean)，第二行见 [failure_iff_exact23](IMark/Research/OutcomeDichotomy.lean)。从一个足够大的起点开始，每次把 $n$ 乘 3，区间首尾正好接上。逐段相加就得到前缀缺口的斜率，分别是 $10r$ 和 $5r$。任意两个这样的端点之间，用 $L(m)\le L(n)+7$（$m\le n$）控制误差。
 
+还可以只检查一个指定区间，同时判定 $0$ 到给定 $p$ 的所有斜率候选。[证明和可运行示例](SLOPES.md)列出了两种方法各自的查询范围。它们能判定每个固定的候选，并未给所有候选一个共同上限。
+
 ## 3. 证明反方向的关键
 
 设两种减法为 $u,v$。把 $m\bmod5\in\{u,v\}$ 看作一个参考模式。称实际为零分但不在这两个余数类中的堆为**额外零分堆**。这一定义包括所有零分的 5 倍数。

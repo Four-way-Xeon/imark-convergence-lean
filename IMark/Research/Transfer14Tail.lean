@@ -1,3 +1,4 @@
+import IMark.Research.RayHeight
 import IMark.Research.Transfer14Phase
 import IMark.Research.Waves14
 import IMark.Research.Later14
@@ -25,38 +26,24 @@ def left (n : Nat) : Prop := value 1 4 (5*n-1) = 0
 def right (n : Nat) : Prop := value 1 4 (5*n+1) = 0
 def doubled (n : Nat) : Prop := 2 ∣ n+1 ∧ event ((n+1)/2)
 
-private theorem raises (h : NoFive) (k : Nat) :
-    ∃ N, ∀ x, N ≤ x → 5 ∣ x → k ≤ weight 1 4 x := by
-  obtain ⟨b,hb⟩ := h
-  induction k with
-  | zero => exact ⟨0, fun _ _ _ => Nat.zero_le _⟩
-  | succ k ih =>
-    obtain ⟨a,ha⟩ := ih
-    refine ⟨3*a+b+10, ?_⟩
-    intro x hx hd
-    have h₂ := ha (half x) (by unfold half; omega) (by unfold half; omega)
-    have h₃ := ha (third x) (by unfold third; omega) (by unfold third; omega)
-    rw [weight_eq (hb x (by omega) hd)]
-    omega
-
 private structure Base (b : Nat) : Prop where
   pos : 10 ≤ b
   center : ∀ n, b ≤ n → value 1 4 (5*n) ≠ 0
   L : ∀ n, b ≤ n → event n → n%9 = 0 ∧ event (n/3)
   R : ∀ n, b ≤ n → mirror n → n%9 = 4 ∧ mirror ((n-1)/3)
 
-private theorem base_of_missing (h : NoFive) : ∃ b, Base b := by
-  obtain ⟨a,ha⟩ := raises h 224
+private theorem base_of_weight {a : Nat}
+    (ha : ∀ x, a ≤ x → 5 ∣ x → 224 ≤ weight 1 4 x) : Base (a+1200) := by
   let b := a+1200
   have high (n) (hn : b ≤ n) : Zone (5*n) 224 := by
     unfold b at hn
     refine ⟨by omega, ?_⟩
     intro y hy _ hr
     exact ha y (by omega) (by omega)
-  refine ⟨b, by unfold b; omega, ?_, ?_, ?_⟩
+  refine ⟨by omega, ?_, ?_, ?_⟩
   · intro n hn
     apply weight_pos.mp
-    have := ha (5*n) (by unfold b at hn; omega) (by omega)
+    have := ha (5*n) (by omega) (by omega)
     omega
   · intro n hn he
     have hz := high n hn
@@ -230,10 +217,9 @@ structure Law (b : Nat) : Prop where
   left_rule : ∀ n, b ≤ n → (left n ↔ ¬ event n ∧ ¬ event (n+1))
   right_rule : ∀ n, b ≤ n → (right n ↔ ¬ doubled n)
 
-theorem classify (h : NoFive) : ∃ b, Law b := by
-  obtain ⟨r,hr⟩ := base_of_missing h
+private theorem law_of_base {r : Nat} (hr : Base r) : Law (900*r) := by
   have hp := hr.pos
-  refine ⟨900*r, by omega, ?_, ?_, ?_, ?_, fun _ => hr.left_rule, fun _ => hr.right_rule⟩
+  refine ⟨by omega, ?_, ?_, ?_, ?_, fun _ => hr.left_rule, fun _ => hr.right_rule⟩
   · exact fun n hn => hr.center n (by omega)
   · exact fun n hn => hr.no_mirror (by omega)
   · exact fun n hn => hr.odd (by omega)
@@ -245,6 +231,24 @@ theorem classify (h : NoFive) : ∃ b, Law b := by
     · rintro ⟨hd,he⟩
       have hz := hr.propagate (by omega) he
       rwa [Nat.mul_div_cancel' hd] at hz
+
+/-- Explicit starting index of the ray law given a cutoff for centre hits. -/
+def tailStart (N : Nat) := 900*(3^224*(N+5)+1200)
+
+theorem tailStart_le (N : Nat) (hn : 1 ≤ N) : tailStart N ≤ 3^3000 * N := by
+  unfold tailStart
+  omega
+
+/-- The classification with a computable starting index. -/
+theorem classify_at (N : Nat) (h : ∀ x, N ≤ x → 5 ∣ x → value 1 4 x ≠ 0) :
+    Law (tailStart N) := by
+  apply law_of_base
+  apply base_of_weight
+  exact fun x hx hd => weight_after h 224 x (Nat.le_trans hx (Nat.le_add_right _ _)) hd
+
+theorem classify (h : NoFive) : ∃ b, Law b := by
+  obtain ⟨N,hn⟩ := h
+  exact ⟨_,classify_at N hn⟩
 
 theorem Law.mult (h : Law b) (hn : b ≤ n) : event (3*n) ↔ event n := by
   rw [h.triple _ (by omega), Nat.mul_div_cancel_left n (by decide : 0 < 3)]

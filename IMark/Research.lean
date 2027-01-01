@@ -64,8 +64,10 @@ import IMark.Research.QuotientFrontier
 import IMark.Research.RankWeightRamps
 import IMark.Research.RayAutomatic
 import IMark.Research.RayCounts
+import IMark.Research.RayFloorTest
 import IMark.Research.RayGridDensity
 import IMark.Research.RayMinimum
+import IMark.Research.RaySlopeSingle
 import IMark.Research.RayTight
 import IMark.Research.RayWindow
 import IMark.Research.ResidueBounds

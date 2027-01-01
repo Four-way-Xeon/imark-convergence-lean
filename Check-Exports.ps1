@@ -9,7 +9,7 @@ No programs are installed and no network access is required.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Intervals','Counts','Paths','Earlier','RayTight','RayWindow','TernaryBands','Directions','Hundred14','Hundred23','CascadeDescent','CascadePacking','LogSquare','Repetitions','Seventeen','Thirds','Near','ScaleGaps','TwoBases','Sides','Shaded','Observers','HalfOrbit','Progressions','ProbeTests','Timing','OneBit','Census','Probes','Ladders','Rough','Sample30','Accuracy','Floor','Tiles','Sixty','Orbit','Distribution','Colours','Residues','Copies','ProjectionBounds','Strips','Deadlines','Triples','Thirty','Repetition','Squares','Extremes','Parity','Errors','Projections','Complexity','All')]
+    [ValidateSet('Core','Stars','Outcomes','Pointwise','Families','Intervals','Counts','Paths','Earlier','RayThreshold','RayRates','RayFloors','RayTight','RayWindow','TernaryBands','Directions','Hundred14','Hundred23','CascadeDescent','CascadePacking','LogSquare','Repetitions','Seventeen','Thirds','Near','ScaleGaps','TwoBases','Sides','Shaded','Observers','HalfOrbit','Progressions','ProbeTests','Timing','OneBit','Census','Probes','Ladders','Rough','Sample30','Accuracy','Floor','Tiles','Sixty','Orbit','Distribution','Colours','Residues','Copies','ProjectionBounds','Strips','Deadlines','Triples','Thirty','Repetition','Squares','Extremes','Parity','Errors','Projections','Complexity','All')]
     [string] $Group = 'Core',
     [ValidateRange(1,16)]
     [int] $Threads = 2
@@ -1323,6 +1323,69 @@ $groups = [ordered]@{
         'IMark.Long.OutcomeLoss.Direction.hundred_window',
         'IMark.Long.OutcomeLoss.Direction.explicit_prefix',
         'IMark.Long.OutcomeLoss.Direction.hundred_prefix'
+    )
+    RayThreshold = @(
+        'IMark.Long.OffsetGrid.weight_after',
+        'IMark.Long.Rank.Phase14.Tail.tailStart_le',
+        'IMark.Long.Rank.Phase14.Tail.classify_at',
+        'IMark.Long.Rays.tailStart_le',
+        'IMark.Long.Rays.classify_at',
+        'IMark.Long.Cascade.packed_of_trigger',
+        'IMark.Long.Cascade.deficit_of_trigger',
+        'IMark.Long.Cascade.many_of_trigger',
+        'IMark.Long.OutcomeLoss.trigger_le',
+        'IMark.Long.OutcomeLoss.Linear.no_centers',
+        'IMark.Long.OutcomeLoss.measured14',
+        'IMark.Long.OutcomeLoss.measured23',
+        'IMark.Long.OutcomeLoss.Linear.restrictions',
+        'IMark.Long.OutcomeLoss.Linear.empty_test',
+        'IMark.Long.OutcomeLoss.measured_of_empty',
+        'IMark.Long.OutcomeLoss.slopeThrough_iff',
+        'IMark.Long.OutcomeLoss.slopeThrough_none',
+        'IMark.Long.OutcomeLoss.slopeTest_iff',
+        'IMark.Long.OutcomeLoss.query_bounds',
+        'IMark.Long.OutcomeLoss.block_iff',
+        'IMark.Long.OutcomeLoss.block_above_iff',
+        'IMark.Long.OutcomeLoss.pointwise_iff_blocks'
+    )
+    RayRates = @(
+        'IMark.Long.OutcomeLoss.ExactShell.telescope',
+        'IMark.Long.OutcomeLoss.ExactShell.local',
+        'IMark.Long.OutcomeLoss.exact_of_absence',
+        'IMark.Long.OutcomeLoss.Linear.local',
+        'IMark.Long.OutcomeLoss.lower_iff_read',
+        'IMark.Long.OutcomeLoss.lowerTest_iff',
+        'IMark.Long.OutcomeLoss.lowerTest_explicit',
+        'IMark.Long.OutcomeLoss.lowerTest_failure',
+        'IMark.Long.OutcomeLoss.Direction.Lower.le',
+        'IMark.Long.OutcomeLoss.Direction.lower_iff',
+        'IMark.Long.OutcomeLoss.Direction.lower_iff_no_smaller',
+        'IMark.Long.OutcomeLoss.Direction.Lower.boost',
+        'IMark.Long.OutcomeLoss.Direction.IntervalLower.weaken',
+        'IMark.Long.OutcomeLoss.Direction.Lower.intervals_of_tail',
+        'IMark.Long.OutcomeLoss.Direction.Lower.of_explicit',
+        'IMark.Long.OutcomeLoss.Direction.IntervalLower.explicit',
+        'IMark.Long.OutcomeLoss.Direction.ShellLower.intervals',
+        'IMark.Long.OutcomeLoss.Direction.triggered',
+        'IMark.Long.OutcomeLoss.Direction.intervals14',
+        'IMark.Long.OutcomeLoss.Direction.intervals23',
+        'IMark.Long.OutcomeLoss.Direction.IntervalLower.local',
+        'IMark.Long.OutcomeLoss.Direction.IntervalLower.prefix',
+        'IMark.Long.OutcomeLoss.Direction.IntervalLower.all_prefix'
+    )
+    RayFloors = @(
+        'IMark.Long.OutcomeLoss.Direction.from_samples14',
+        'IMark.Long.OutcomeLoss.Direction.from_samples23',
+        'IMark.Long.OutcomeLoss.Direction.Lower.quantitative',
+        'IMark.Long.OutcomeLoss.Direction.lower_iff_explicit',
+        'IMark.Long.OutcomeLoss.Direction.Lower.shifted',
+        'IMark.Long.OutcomeLoss.Direction.Lower.moving',
+        'IMark.Long.OutcomeLoss.Direction.window1000',
+        'IMark.Long.OutcomeLoss.Direction.window1500',
+        'IMark.Long.OutcomeLoss.Direction.shifted1000',
+        'IMark.Long.OutcomeLoss.Direction.shifted1500',
+        'IMark.Long.OutcomeLoss.Direction.explicit1000',
+        'IMark.Long.OutcomeLoss.Direction.explicit1500'
     )
     Earlier = @(
         'IMark.table_one',

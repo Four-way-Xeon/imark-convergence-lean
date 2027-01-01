@@ -176,6 +176,9 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Hundred14`, `Hundred23` | The two sets of 100 true samples and the lower bounds on all finite slopes |
 | `RayTight` | Residue-dependent bounds on transport errors |
 | `RayWindow` | Unconditional 100-point packing, initial checkpoints and explicit prefix loss |
+| `RayThreshold` | Effective cutoffs and the single-interval test for any slope ceiling |
+| `RayRates` | Local counts, classification and the decision procedure for a lower rate |
+| `RayFloors` | Explicit additive constants for both unconditional high-rate bounds |
 | `Repetitions` | Four copies, ten patterns, exact counts and shift disagreements |
 | `Seventeen` | Common progression, two densities and first-game propagation |
 | `Thirds` | Triple-scale descent and paired win tests |
