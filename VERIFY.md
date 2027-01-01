@@ -169,6 +169,27 @@ node .\scripts\replay-ray-digits.mjs
 
 The first two scripts recompute games from heap zero. The third regenerates the [base-six automaton](RAY-DIGITS.md) with 28 nonempty-prefix states and one initial state. It checks 349 histories and 2,094 transitions. The new export groups are `Consecutive`, `SingleModThree`, `DrivenPointwise`, `SixDigits` and `AutomaticWeight`.
 
+### Catalogue tests, counting estimates and local changes
+
+The [linear tests](LINEAR.md) check all catalogues up to one prescribed label limit. A successful exclusion only rules out that finite range. [Later events](CENTRES.md), [progressions](NEIGHBOURS.md), [runs](RUNS.md), [growth orders](ORDERS.md), [weight rectangles](EDGES.md) and [shifted comparisons](SHIFT30.md) give the definitions and the scope of the other results.
+
+```powershell
+lake build IMark.Research.RaySampleExamples IMark.Research.PulseAfterGiant IMark.Research.PulseRuns
+lake build IMark.Research.Neighbours23Limits IMark.Research.Neighbours23Intervals IMark.Research.Neighbours23Giant
+lake build IMark.Research.EdgeRampCover IMark.Research.ThirtyStepShifts IMark.Research.PhasePowerOrder IMark.Research.RayWeightedStart
+node .\scripts\check-label-limit.mjs --self-test
+node .\scripts\check-label-limit.mjs 100000
+$solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
+node .\scripts\reproduce-ray-mark14.mjs $solver
+node .\scripts\reproduce-pulse-after.mjs $solver
+node .\scripts\reproduce-pulse-even.mjs $solver
+node .\scripts\reproduce-pulse-runs.mjs $solver
+node .\scripts\reproduce-edge14.mjs $solver
+node .\scripts\reproduce-edge23.mjs $solver
+```
+
+The export groups are `ShortCatalogue`, `AfterCentre`, `PulseLengths`, `ExactOrders`, `Neighbours`, `LocalEdges` and `PeriodThirty`.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.

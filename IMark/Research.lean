@@ -21,6 +21,9 @@ import IMark.Research.CountParity
 import IMark.Research.CrossCommon
 import IMark.Research.CrossRectangle
 import IMark.Research.DyadicAutomatic
+import IMark.Research.Edge14Joint
+import IMark.Research.Edge23Line
+import IMark.Research.EdgeRampCover
 import IMark.Research.FirstGrid14
 import IMark.Research.FirstGridDensity23
 import IMark.Research.FlankCounts
@@ -46,7 +49,10 @@ import IMark.Research.Local23
 import IMark.Research.Neighbours23Alternating
 import IMark.Research.Neighbours23AutoReturn
 import IMark.Research.Neighbours23Gates
+import IMark.Research.Neighbours23Giant
 import IMark.Research.Neighbours23Horizontal
+import IMark.Research.Neighbours23Intervals
+import IMark.Research.Neighbours23Limits
 import IMark.Research.Neighbours23Linear
 import IMark.Research.Neighbours23RightStrip
 import IMark.Research.Neighbours23Samples
@@ -72,11 +78,14 @@ import IMark.Research.ParameterDensity
 import IMark.Research.PeriodCopyShift
 import IMark.Research.PhaseConfinement
 import IMark.Research.PhaseDensity
+import IMark.Research.PhasePowerOrder
 import IMark.Research.ProbeGenerator
 import IMark.Research.ProbeOverlap
 import IMark.Research.ProbeWindows
+import IMark.Research.PulseAfterGiant
 import IMark.Research.PulseDifference
 import IMark.Research.PulseReachCount
+import IMark.Research.PulseRuns
 import IMark.Research.PulseTriple
 import IMark.Research.QuotientFrontier
 import IMark.Research.QuotientRatio
@@ -90,6 +99,7 @@ import IMark.Research.RayGridDensity
 import IMark.Research.RayMinimum
 import IMark.Research.RayOneClass
 import IMark.Research.RayPointwiseExamples
+import IMark.Research.RaySampleExamples
 import IMark.Research.RayScalePrefix
 import IMark.Research.RayScaleSquare
 import IMark.Research.RaySixClass
@@ -104,6 +114,7 @@ import IMark.Research.RayWeightFrequent
 import IMark.Research.RayWeightObservation
 import IMark.Research.RayWeightParity
 import IMark.Research.RayWeightPredict
+import IMark.Research.RayWeightedStart
 import IMark.Research.RayWindow
 import IMark.Research.ResidueBounds
 import IMark.Research.ResidueFamilyResponse
@@ -139,6 +150,7 @@ import IMark.Research.ThirdAligned
 import IMark.Research.Thirty
 import IMark.Research.ThirtyDefects
 import IMark.Research.ThirtyMass
+import IMark.Research.ThirtyStepShifts
 import IMark.Research.ThreeBridge23
 import IMark.Research.Tiles14
 import IMark.Research.Tiles23
