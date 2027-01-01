@@ -145,6 +145,17 @@ foreach ($group in @('scale-change', 'mirror17-anchor', 'smooth-drop', 'pulse', 
 
 The [finite slope programs](SLOPES.md) and [tail classification](CATALOG.md) use the standard Lean build. Their general conclusions do not require executing a search up to the mathematical bounds.
 
+### Arithmetic progressions and joint tests
+
+[Sampling and convergence](TRANSFER.md) explains the 19 resolution certificates plus the periodic and history examples. [The joint tests](CROSS.md) use two independent observation windows. The first two commands read the committed proof data directly. The next two reconstruct proof data with CaDiCaL.
+
+```powershell
+node .\scripts\replay-transfer-all.mjs
+node .\scripts\replay-transfer-clock.mjs
+lake env node .\scripts\reproduce-cross.mjs
+lake env node .\scripts\reproduce-pulse-difference.mjs
+```
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
@@ -215,6 +226,14 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Reverse` | Recovering a nearby outcome from two larger scales in game two |
 | `PairedProbes` | Compressed periodic probes and products at exact division depth |
 | `Edited` | Transmission of edited bits in the self-recursive variant |
+| `PowerSquare` | Sharper square and prefix estimates for counts of losing positions |
+| `FirstCatalogue` | Unique finite labels and realization in the first game |
+| `PulseChange` | Guaranteed opposing outcomes at selected multiples |
+| `CrossGames` | Shared outcome observations and independent error windows |
+| `NeighbourStrips` | Neighbour projections in the second game |
+| `TransferSamples` | Initial segments, periodic tests and long intervals |
+| `TransferObservation` | Arithmetic progressions, projected positions and neighbouring outcomes |
+| `TransferClock` | Necessary divisibility of an eventual period on a progression |
 | `SlopeBudget` | A smaller threshold for reading a bounded slope with two tests |
 | `SlopeBlock` | Single-interval bound from five units of deficit per separated sample |
 | `RayCatalog` | Classification and realization of exceptional tails in game two |

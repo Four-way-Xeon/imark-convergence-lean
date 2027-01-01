@@ -108,7 +108,28 @@ open IMark.Long.OutcomeLoss
 #eval lowerTest 2 3 1500      -- true
 ```
 
-## 无条件的显式界
+## 无条件前缀界和移动区间界
+
+两局都已有 $p=1000$ 或 $1500$ 的对数下界。记 $A(N)=Z(0,N)$，下表各行分别满足
+
+$$
+N\ge3^j\quad\Longrightarrow\quad p j+5A(N)\le 2N+C,
+$$
+
+以及 $N\ge3^{b+j}$ 时 $p j+5A(N)\le2N$。
+
+| 减法 | $p$ | 新误差 $C$ | 原误差 | 新偏移 $b$ | 原偏移 |
+|---|---:|---:|---:|---:|---:|
+| $1,4$ | 1000 | 839,908,007 | 8,790,010,000 | 839,909 | 8,790,010 |
+| $2,3$ | 1500 | 3,793,881,007 | 38,812,515,000 | 2,529,255 | 25,875,010 |
+
+移动区间的[无条件结果](IMark/Research/RayScaleIntervals.lean)也有改进。若 $3^{j+10}M\le M+w$，则 $p j+5Z(M,w)\le2w$。第一局只要求 $M\ge3^{1668055}$，第二局只要求 $M\ge3^{5040055}$。
+
+[一般误差公式](IMark/Research/RayScalePrefix.lean)适用于任意已经证明的对数下界 $p$，原下界中的常数可以未知。取 $d=834$ 或 $1680$，则 $C=7+p((d+5)(p+1)+69)$ 总能成立。证明对 $p$ 归纳。先用斜率 $p-1$ 的前缀估计控制 $3^{2dp+55}$ 以前的部分，再对剩余区间使用斜率 $p$ 的移动估计。每提高一档斜率，所需的额外误差最多为 $2dp+55+10p+14$。将这些增量相加即得公式。
+
+Lean 命名空间是 `IMark.Long.Cascade.ScaleCost`，主要定理为 `explicit_iff`、`explicit14`、`explicit23`、`moving14`、`moving23`、`shifted14`、`shifted23`。
+
+## 早期显式界及证明方法
 
 令 $j$ 为任意非负整数。[RayExplicit](IMark/Research/RayExplicit.lean) 将[来自 100 个分离样本的渐近估计](HUNDRED.md)改写成以下整数不等式。
 
@@ -138,6 +159,7 @@ $$
 在仓库根目录用 PowerShell 7 运行
 
 ```powershell
+lake build IMark.Research.RayScaleSquare IMark.Research.RayScalePrefix
 lake build IMark.Research.RaySlopeBlock IMark.Research.RaySlopeSingle IMark.Research.RayFloorTest
 lake env leanchecker IMark.Research.RaySlopeBudget --verbose
 lake env leanchecker IMark.Research.RaySlopeBlock --verbose
