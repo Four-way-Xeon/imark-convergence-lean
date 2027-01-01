@@ -232,6 +232,18 @@ node .\scripts\replay-ray-fours.mjs
 
 The export groups are `StepUnion`, `ThirdOrders`, `ThirdRatios`, `FifthGame`, `RayLetters`, `FourthValue`, `RayCosts`, `SixthHeap`, `CommonWins`, `GridSevens`, `SharedPrefixes`.
 
+### Exact waits under automatic inputs
+
+[WAIT.md](WAIT.md) explains the machine hypothesis, the two optimal slopes and their sharp integer constants. The uniform bound and the first failure are separate outputs. See [WAIT-SYNC.md](WAIT-SYNC.md) for executable `#eval` queries and [WAIT-SLOPE.md](WAIT-SLOPE.md) for an example where the early and late constants differ.
+
+```powershell
+lake build IMark.Research.WaitGame IMark.Research.WaitSyncExamples IMark.Research.WaitSlopeExample
+lake env leanchecker IMark.Research.WaitGame --verbose
+node .\scripts\replay-table-stars.mjs
+```
+
+The JavaScript check recomputes both starred rows over the paper program's one million starts. It checks every legal seed at the two unique maxima and independently tests 20,604 ordered interval products in bases 2, 3, 5 and 7. Add `--seeds` for the individual last-error seeds, or `--patterns` for the strings used in the OEIS comparison. Both flags work offline. These tests do not establish convergence.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.

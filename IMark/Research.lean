@@ -208,6 +208,9 @@ import IMark.Research.Twin23Digits
 import IMark.Research.TwinSixDigits
 import IMark.Research.UniformFamilies
 import IMark.Research.UnitPeriod
+import IMark.Research.WaitGame
+import IMark.Research.WaitSlopeExample
+import IMark.Research.WaitSyncExamples
 import IMark.Research.Waves14
 import IMark.Research.WrongDensity
 
