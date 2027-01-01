@@ -171,6 +171,11 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `CascadeDescent` | Finite dyadic descent or many nearby centres in each game |
 | `CascadePacking` | Scaled sources, separation, nine colours and the packing equivalence |
 | `LogSquare` | Phase amplification and the log-square dichotomy |
+| `TernaryBands` | Logarithmic lower bounds inside all sufficiently wide late windows |
+| `Directions` | Separation, possible successors at ratio four and the sample criterion |
+| `Hundred14`, `Hundred23` | The two sets of 100 true samples and the lower bounds on all finite slopes |
+| `RayTight` | Residue-dependent bounds on transport errors |
+| `RayWindow` | Unconditional 100-point packing, initial checkpoints and explicit prefix loss |
 | `Repetitions` | Four copies, ten patterns, exact counts and shift disagreements |
 | `Seventeen` | Common progression, two densities and first-game propagation |
 | `Thirds` | Triple-scale descent and paired win tests |

@@ -7,6 +7,7 @@ import IMark.Research.AdjacentFull23
 import IMark.Research.AmplificationBounds
 import IMark.Research.AutomaticPower
 import IMark.Research.Cascade
+import IMark.Research.CascadeWindow
 import IMark.Research.Column14Density
 import IMark.Research.Column14Terminal
 import IMark.Research.Common17Density
@@ -64,6 +65,9 @@ import IMark.Research.RankWeightRamps
 import IMark.Research.RayAutomatic
 import IMark.Research.RayCounts
 import IMark.Research.RayGridDensity
+import IMark.Research.RayMinimum
+import IMark.Research.RayTight
+import IMark.Research.RayWindow
 import IMark.Research.ResidueBounds
 import IMark.Research.ResidueFamilyResponse
 import IMark.Research.ResidueFamilySingle
