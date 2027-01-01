@@ -150,3 +150,81 @@ $$
 最后一行给出完整分值界 $A+N+C+2P$。反过来，没有统一界就意味着任给 $A,N,C$，都能找到 $a\ge A$，使 $a\le b\le a+N$ 的每个候选窗口，在每个 $T\le C$ 上，窗口内至少有一个起点未通过。
 
 见 [`ProbeWindows`](IMark/Research/ProbeWindows.lean)。常数初值的[两局专用定理](ONEBIT.md)将窗口压到对齐的 60 个起点，且目标数字始终为 0。
+
+## 7. 单向检查允许混用两种比较
+
+沿用上文周期表的构造。记周期为 $P$，命中长度为 $H\ge w$。在起点 $x$ 和延迟 $T$ 处，令 $L,R,V,h$ 依次为左猜、右猜、真实分值、表内目标。
+
+* 完整统一界存在，当且仅当有同一个 $T$，使每个起点都避免 $L=h$ 且 $R=V\ne h$。Lean 名称为 `uniform_iff_safe`。因此还可在每个起点自由选择右猜或真值，只比较与目标相等这一位，选择可以因起点而异。见 `uniform_iff_mixed`。
+* 局部检查 $[a,a+2P)$ 后，起点 $a$ 的所有合法猜法从 $a+T+2P-H$ 起永久相同。若所有起点通过，正式的完整界可取 $\max(w,T+2P-H)$。因为捕获区间 $[b,b+H)$ 包含在检查窗口内，$b\le a+2P-H$。把右猜捕获对象取成真值，左猜取任意轨迹，得到 $w$ 个连续相等的分值。
+* 逐点收敛等价于任意晚处能找到一次上述窗口成功，延迟可随窗口改变。没有统一界等价于对任意 $A,N,C$ 都有 $a\ge A$，对所有 $a\le b\le a+N$ 及 $T\le C$，在 $[b,b+2P)$ 至少有一个共同起点发生 $L=h$ 且 $R=V\ne h$。两种比较在这个起点同时失败，具体起点可随 $b,T$ 变化。
+
+## 8. 贪心生成与更短周期
+
+`Greedy.pick` 每次把当前字母集合分半，保留目标数占比至少等于字母数占比的一半。最后选出的字母，频次不低于最初平均值。选择一列后移除命中行，至多剩 $(q-1)/q$。于是目标表有 $A$ 行且 $A(q-1)^N<q^N$ 时，$N$ 列足以命中全部目标。算法不枚举 $q^N$ 张候选表，也不列出全部 $q$ 个字母。二分每层扫描当前行，单列最多需要 $O(A\log q)$ 次字母比较，合成目标及字母的生成开销另算。实际运行仍需列出目标行，星号局很大。
+
+记 $d=|D|,r=|S|+d+1,Q=\prod D,C=((Q+1)r^{3w+1})^2,q=r^{(2w+1)H}$。旧编码给出深度 $k$ 的合成目标数 $C^{(k+2)^d}$。令 $m=\lfloor\log_2 C\rfloor+1$ 和 $N(k)=q m(k+2)^d$。从 0 起取第一个 $H N(k)\le 2^k$ 的整数 $k$。搜索上限为 $(\lfloor\log_2(Hqm)\rfloor+d+5)^2$，证明只需对 $h\ge5$ 使用 $h^2+2\le2^h$。
+
+`shortTable_ok` 得到完整的 `Plan`，`shortPeriod_lt` 证明 $P=H N(k)$ 严格小于旧构造的保证周期。这里没有声称实际最小周期。裁剪后的初值从 $a\ge w$ 起以 $PQ$ 为一个周期。
+
+| $S,D$ | $H$ | $k$ | $P$ |
+|---|---:|---:|---:|
+| $\{1,4\},\{2,3\}$ | 4 | 106 | 44809654355049133300781250000000 |
+| $\{2,3\},\{2,3\}$ | 3 | 69 | 382194042205810546875 |
+| $\{1\},\varnothing$ | 1 | 7 | 88 |
+
+前两行只用 Lean 内核核算参数，未展开巨型表。`ShortExamples.first_parameters` 和 `second_parameters` 可直接复核。第三行完整运行了生成器，1024 个合成目标的输出表前八项依次为 0、0、2、2、1、1、3、3，剩余 80 项均为 0。可用以下 Lean 代码复算。
+
+```lean
+import IMark.Research.ProbeShort
+
+open IMark.Driven
+def toy : Rules := ⟨[1],[],1,by decide,by decide,by simp,by simp⟩
+#eval (toy.shortDepth 1, toy.shortPeriod 1)
+#eval (List.range (toy.shortPeriod 1)).map (toy.shortTable 1)
+```
+
+## 9. 相邻初值重叠的压缩
+
+同一条合法轨迹在 $H$ 个连续起点的 $w$ 格初值只占 $H+w-1$ 个位置。把前 $H-1$ 行的第一格和最后一行的完整初值连起来，就能恢复每一行。两份初值再加上 $H$ 个目标数字，共 $3H+2w-2$ 个数字。压缩时使用 $q=r^{3H+2w-2}$，其他定义沿用上式。合成目标可以不自洽，只需真实目标能完整恢复，见 `Overlap.unpack_pack`。
+
+`Overlap.table_ok` 给出固定周期 $P=H N(k)$ 的周期表。`Overlap.period_le`、`period_lt` 证明该上界不增，$w\ge2$ 时严格减小。
+
+| $S,D$ | $H$ | 每块数字数 | $k$ | $P$ |
+|---|---:|---:|---:|---:|
+| $\{1,4\},\{2,3\}$ | 4 | 18 | 62 | 4125000000000000000 |
+| $\{2,3\},\{2,3\}$ | 3 | 13 | 49 | 504832763671875 |
+
+参数均由 Lean 内核直接核算，见 `Overlap.first_parameters`、`second_parameters`。完整生成两张巨型表仍不可行。
+
+还可按实际覆盖成本取周期。记 $U$ 为生成器在覆盖所有合成目标前使用的列数，取 $\max(1,U)$ 列反复循环。`Overlap.trimmed_ok` 证明缩短后的表仍满足完整的覆盖条件。保留的列中也可以有零值，不能任意删去这些零。对 $S=[1],D=[]$ 的小例子，已实际生成周期为 8 的新表，表项依次为 0、0、2、2、1、1、3、3。它与周期 88 的旧表在前 8 项之后可不同。以下代码可复算。
+
+```lean
+import IMark.Research.ProbeOverlap
+
+open IMark.Driven IMark.Driven.Rules.Overlap
+def toy : Rules := ⟨[1],[],1,by decide,by decide,by simp,by simp⟩
+#eval stored toy 1
+#eval used toy 1
+#eval (List.range (used toy 1)).map (trimmed toy 1)
+```
+
+## 10. 精确深度的除数乘积
+
+$F_k$ 表示从 $D$ 中恰取 $k$ 项相乘得到的不同整数数量，允许重复。$F_0=1$，即便 $D$ 为空也如此。Lean 使用覆盖全部乘积的列表表述计数。
+
+`linear_iff_ratio` 证明 $F_k$ 有统一线性上界，当且仅当存在自然数 $t,a,b,m,E$，$t,m>0$，使每个除数 $x$ 都满足 $x^t m^j=a b^j$，其中 $0\le j\le E$ 可随 $x$ 变化。也就是取同一个正次幂后，所有除数位于一条公比为有理数的有限等比数列上。这时 $F_k\le Ek+1$，因为所有产品的 $t$ 次幂仅由指数和确定。若游戏另有统一界，就可用 `PowerRatio.polynomial` 得到联合片段复杂度的多项式上界。
+
+`quadratic_iff_not_linear` 给出另一方向。若没有上述线性界，则所有 $k$ 都有 $2F_k\ge(k+1)(k+2)$。证明取最小除数 $a$ 和某个更大除数 $b$。若所有 $x/a$ 都与 $b/a$ 有共同幂次关系，取幂次的公共倍数即得等比表示。否则选无关系的 $x$，三角表中 $x^i b^j a^{k-i-j}$ 在 $i+j\le k$ 时两两不同。若两格相等，抵消公共因子即可导出被排除的关系。空集与只有一种除数的情形在证明中单独处理。
+
+* `ratio_example` 给出 $D=[4,6,9]$，公比 $3/2$，$F_k\le2k+1$。
+* `triangle_example` 给出 $D=[2,3,4]$，$2F_k=(k+1)(k+2)$ 对每一个 $k$ 都成立。
+
+二次下界只作用于除数乘积。多个乘积可以对应相同的真实分值片段，不能由此推出真实片段的下界，更不能排除统一收敛。
+
+### 相关文献
+
+* 周期表底层的覆盖计数对应 David Brink, [The Inverse Football Pool Problem](https://cs.uwaterloo.ca/journals/JIS/VOL14/Brink/brink3.pdf#page=2), JIS 14 (2011), 11.8.8，定义 1 及式 (1)。在 $q$ 元长 $N$ 字串上，一个目标的全错候选集合是半径 $N$ 的汉明球面。若一组目标的这些球面无法覆盖所有候选，剩下的候选即命中所有目标。现代术语见 [Adriaensen 等](https://arxiv.org/abs/2602.01080) 及 [Kuang–Wang](https://arxiv.org/abs/2608.13252)。
+* 乘积计数是重复和集增长的乘法写法。一般交换半群中的最终多项式性见 [Khovanskii (1995)](https://www.math.utoronto.ca/~askold/1995-Faa-2-english.pdf)。后续工作见 [Curran–Goldmakher](https://arxiv.org/abs/2009.02140)。这里给出适配 Lean 的初等论证和每一层都有效的显式计数，再接回 i-Mark 的片段上界。没有主张基础计数原理首创。
+
+[单向比较](IMark/Research/ProbeSafe.lean) · [贪心步骤](IMark/Research/ProbeGreedy.lean) · [缩短周期](IMark/Research/ProbeShort.lean) · [重叠编码](IMark/Research/ProbeOverlap.lean) · [除数乘积的精确层数](IMark/Research/QuotientRatio.lean)

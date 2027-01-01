@@ -1,6 +1,6 @@
 # 每次都会纠正，却没有共同期限
 
-[首页](README.md) · [Lean 主定理](IMark/Research/SixWavesPointwise.lean) · [长时间错误](IMark/Research/SixWavesUnbounded.lean) · [独立复算](scripts/replay-six.mjs)
+[首页](README.md) · [中文短文](paper/waves.zh.pdf) · [English note](paper/waves.en.pdf) · [Lean 主定理](IMark/Research/SixWavesPointwise.lean) · [长时间错误](IMark/Research/SixWavesUnbounded.lean) · [独立复算](scripts/replay-six.mjs)
 
 在 i-Mark 中，令减法为 **3 或 15**，除法为 **2 或 3**。在起点 $a$ 连续猜 15 个分值。从第 16 个位置开始，减法沿用自己的预测，除法读取真实值。分值是可走到的分值中缺失的最小非负整数。真实分值 $G(n)=0$ 表示轮到行动的人必败。
 

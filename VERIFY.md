@@ -54,6 +54,17 @@ The first recomputes the three examples in [RAYS](RAYS.md) using integer heap in
 
 The [steps 3 and 15 replay](scripts/replay-six.mjs) enumerates legal initial histories in each residue class separately, computes both minimum delays for every start from 0 through 7684, and tests the equality condition, sample formula and interval endpoints on five further scales. [SixWavesSharp](IMark/Research/SixWavesSharp.lean) handles every start, including all subsequent scales. The script is an independent check of finite instances.
 
+The following scripts independently check the short counts, the two new parity tests, the reverse decoder and the examples with all five residues. The first two use the solver bundled with Lean. The rounds replay reads no certificates and uses about 188 MiB for its longest prefix.
+
+```powershell
+lake env node .\scripts\reproduce-criterion.mjs
+lake env node .\scripts\reproduce-reverse23.mjs
+node .\scripts\reproduce-ray-data.mjs
+node .\scripts\replay-rounds.mjs
+```
+
+The [interval note](LOCAL.md) distinguishes theorems for the actual games from the [separate variant](EDITED.md) in which a finite part of the self-recursive sequence can be changed.
+
 ### Additional certificate checks
 
 Run the following from the repository root with Node.js 22 or later and the Windows Lean 4.37.1 distribution. Each script reruns CaDiCaL and compares the generated Lean source with its committed copy, allowing for line endings and trailing whitespace. It leaves the working tree unchanged. Append `--stdout` after `$solver` to inspect the generated text.
@@ -184,6 +195,12 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `RayFloors` | Explicit additive constants for both unconditional high-rate bounds |
 | `SixWaves` | Separation of pointwise and uniform convergence for steps 3 and 15 |
 | `ParityWaves` | Existence of a uniform bound exactly at even exponents in the ratio-five family |
+| `Rounds` | Explicit legal predictions that miss after covering every residue |
+| `OddChecks` | Parity criteria in a growing interval and in an eligible five-heap block |
+| `ShortChecks` | Optimal short counts, boundary paths and omitted ternary observations |
+| `Reverse` | Recovering a nearby outcome from two larger scales in game two |
+| `PairedProbes` | Compressed periodic probes and products at exact division depth |
+| `Edited` | Transmission of edited bits in the self-recursive variant |
 | `SharpWaves` | Optimal delays, equality cases and rational approximations for steps 3 and 15 |
 | `Opposites` | Arithmetic classification for equal positive even orders at three |
 | `WavePowers` | Exact projection and separation for every odd power of three |
@@ -215,4 +232,11 @@ The [Chinese guide to the stars](paper/stars.zh.pdf) and the [earlier table guid
 ```powershell
 typst compile --root . --creation-timestamp 1798675200 paper/stars.zh.typ paper/stars.zh.pdf
 typst compile --root . --creation-timestamp 1798675200 paper/guide.zh.typ paper/guide.zh.pdf
+```
+
+The eight-page note on sharp times and parity is available in [Chinese](paper/waves.zh.pdf) and [English](paper/waves.en.pdf). The [Chinese source](paper/waves.zh.typ) and [English source](paper/waves.en.typ) use no external Typst packages. The builds here used Typst 0.15.1, Calibri, Libertinus Serif, DejaVu Sans Mono and Noto Sans SC. Available fonts can affect pagination.
+
+```powershell
+typst compile --creation-timestamp 1798761600 paper/waves.zh.typ paper/waves.zh.pdf
+typst compile --creation-timestamp 1798761600 paper/waves.en.typ paper/waves.en.pdf
 ```

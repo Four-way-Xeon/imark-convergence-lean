@@ -7,6 +7,7 @@ import IMark.Research.AdjacentFull23
 import IMark.Research.AmplificationBounds
 import IMark.Research.AutomaticPower
 import IMark.Research.Cascade
+import IMark.Research.Cascade23Quadratic
 import IMark.Research.CascadeWindow
 import IMark.Research.Column14Density
 import IMark.Research.Column14Terminal
@@ -24,6 +25,7 @@ import IMark.Research.FlankCounts
 import IMark.Research.FlankGap
 import IMark.Research.FlankTriple
 import IMark.Research.FourLane
+import IMark.Research.GrowthCorner23
 import IMark.Research.GrowthFrequency
 import IMark.Research.GrowthOrbit23
 import IMark.Research.GrowthPath23
@@ -32,6 +34,7 @@ import IMark.Research.GrowthRough
 import IMark.Research.GrowthSamples
 import IMark.Research.GrowthStars
 import IMark.Research.GrowthThree
+import IMark.Research.GrowthWord23
 import IMark.Research.HalfTiles14
 import IMark.Research.HalfTiles23
 import IMark.Research.IndependentStars
@@ -48,10 +51,12 @@ import IMark.Research.Neighbours23Stride
 import IMark.Research.Neighbours23Strip
 import IMark.Research.NestedFull23
 import IMark.Research.NineSlice23
+import IMark.Research.OddBlock23
 import IMark.Research.OddCover
 import IMark.Research.OddDensity
 import IMark.Research.OddExamples
 import IMark.Research.OddMassBound
+import IMark.Research.OddShell14
 import IMark.Research.OddThreeSeven
 import IMark.Research.OddTripleTrack
 import IMark.Research.OneBitTimes
@@ -65,8 +70,10 @@ import IMark.Research.PeriodCopyShift
 import IMark.Research.PhaseConfinement
 import IMark.Research.PhaseDensity
 import IMark.Research.ProbeGenerator
+import IMark.Research.ProbeOverlap
 import IMark.Research.ProbeWindows
 import IMark.Research.QuotientFrontier
+import IMark.Research.QuotientRatio
 import IMark.Research.RankWeightRamps
 import IMark.Research.RayAutomatic
 import IMark.Research.RayCounts
@@ -80,12 +87,16 @@ import IMark.Research.ResidueBounds
 import IMark.Research.ResidueFamilyResponse
 import IMark.Research.ResidueFamilySingle
 import IMark.Research.Restart23
+import IMark.Research.Reverse23Decoder
+import IMark.Research.Rounds
 import IMark.Research.Sample30Density
 import IMark.Research.Seven
+import IMark.Research.ShortCountResidue
 import IMark.Research.SixWavesClassification
 import IMark.Research.SixWavesFamily
 import IMark.Research.SixWavesPointwise
 import IMark.Research.SixWavesSharp
+import IMark.Research.Skip23
 import IMark.Research.SlidingWeight
 import IMark.Research.SmallOdd
 import IMark.Research.SparseAlignedBridge
@@ -94,6 +105,7 @@ import IMark.Research.SparseFrontier
 import IMark.Research.SparseRange14
 import IMark.Research.SparseRangeTail
 import IMark.Research.SparseTwelveDensity
+import IMark.Research.SparseWavesHost
 import IMark.Research.SparseWeightTests
 import IMark.Research.SumLayers
 import IMark.Research.SymmetricParity
