@@ -6,16 +6,37 @@
 
 ## 1. 两种结局各占正比例
 
-在所有 $0<u<v<N$ 的整数对中，令 $N$ 趋于无穷。[ParameterTiles.coexistence](IMark/Research/ParameterDensity.lean) 给出
+在所有 $0<u<v<N$ 的整数对中，令 $N$ 趋于无穷。[Union.proportions](IMark/Research/ParameterUnion.lean) 给出两个总体下界。
 
 | 性质 | 所占比例的下极限至少为 |
 |---|---:|
-| 有统一上界 | $11/5832$，约 $0.189\%$ |
-| 无统一上界 | $59/144$，约 $40.972\%$ |
+| 有统一上界 | $163/29160$，约 $0.559\%$ |
+| 无统一上界 | $917/2160$，约 $42.454\%$ |
 
 “下极限至少为 $p$”在这里有一个不涉及小数的表述。取任意小于 $p$ 的非负有理数 $r/s$，从某个 $N$ 起，在每个范围内都能列出超过 $r(N-1)(N-2)/(2s)$ 个互不重复且具有该性质的参数对。这正是 Lean 中的 [Lower](IMark/Research/ParameterTiles.lean)。没有断言比例有极限，也没有断言所列下界最优。
 
-两类见证还有以下逐项计数公式。
+### 怎样处理交集
+
+**有统一界的两份清单互不相交。** [第 4 节](#4-正例来自哪里)的多项式上界清单里，一个步长能被 3 整除而不能被 9 整除，另一个能被 9 整除。加入[两步长中因子 3 的个数相同且为正的完整分类](ODD-ORDER.md)，其中的正例绝不会与前一份重合。由此得到
+
+$$
+\frac{11}{5832}+\frac1{270}=\frac{163}{29160}.
+$$
+
+**无统一界的清单有交集。** [双偶数及旧的奇数余数条件](EVEN-ALIGNED.md)已给出 $13/54+13/72=91/216$。等正阶分类中无界的参数占全部参数的 $7/135$，其中有些已经被这两份清单计入。只加入两步都为奇数、模 4 同余、含有同样多个因子 3 且至少各含一个的无界参数。它们逐项避开了前面的两组条件。
+
+把约去公共 3 的幂后的步长写成 $x,y$。在第一层按模 12 计，新加入 4 个余数对。在第二层按模 36 计，新加入 12 个。所有更深的层可由同时乘 9 不重不漏地获得。和[完整分层计数](ODD-ORDER.md#7-所有参数中占多大比例)一样，这给出
+
+$$
+\frac{81\cdot4+12}{80\cdot36^2}=\frac7{2160},
+\qquad \frac{91}{216}+\frac7{2160}=\frac{917}{2160}.
+$$
+
+见 [extra、uniform 和 fails](IMark/Research/ParameterUnion.lean)。[独立程序](scripts/replay-parameter-union.mjs)重新枚举各个余数方格，检查通分和交集条件。
+
+### 较早的有限清单
+
+[ParameterTiles.coexistence](IMark/Research/ParameterDensity.lean) 的两个下界分别为 $11/5832$ 和 $59/144$。它们来自下面的有限清单，其中正例还有统一形式的显式期限。
 
 * 令 $k=\lfloor N/1296\rfloor$。[正例清单](IMark/Research/CongruenceGrid.lean)中有 $1584k^2$ 对，可取 $c=5160uv(v-u)$。[另一张清单](IMark/Research/CongruenceDensity.lean)中有 $264k(k-1)$ 对，只需 $c=688v$，对应下比例 $11/34992$。
 * 令 $h=\lfloor(N-1)/144\rfloor$。[反例清单](IMark/Research/ParameterDensity.lean)中有 $4248h(h-1)$ 对。将步长范围按每 144 个数分块，让小步长所在块严格早于大步长所在块。每对块包含 $144^2$ 种余数组合。[余数表](IMark/Research/ObstructionTiles.lean)中有 8496 个位置能用下文的不收敛定理排除，所以总数是 $8496h(h-1)/2$。
@@ -30,6 +51,8 @@
 |---|---|---|
 | 两步都被 3 整除，且一奇一偶 | 无统一上界 | [ThirdOrbit.mixed](IMark/Research/ThirdMixed.lean) |
 | 两步都是偶数，且能连续除以 2 的次数不同 | 无统一上界 | [EvenOrbit.mixed](IMark/Research/EvenMixed.lean) |
+
+对双偶数步长还有更强的[必要条件](EVEN-ALIGNED.md)。特别是 $u=2$ 且 $v>2$ 为偶数时，有统一界当且仅当 $v\equiv 2\pmod{24}$，此时可取 $13v$。
 
 例如 $(3,12)$ 属于第一行，$(4,24)$ 属于第二行。第二行在 Lean 中写为 $u=ka,v=kb$，$k$ 是正偶数且 $a+b$ 是奇数。对满足表中条件的数，取 $k$ 为最大的公共 2 的幂即可。
 
@@ -123,7 +146,11 @@ $$
 
 余数表只使用可在模 144 下识别的部分，包括偶数公因子 $k=2,4,8$ 的测试。它不会把未通过排除测试的参数自动归为收敛。
 
-## 6. 两个减数有同样多的因子 3，且这个数为正偶数
+## 6. 两个减数有同样多的因子 3，且这个数为正
+
+[奇数阶与偶数阶的完整分类](ODD-ORDER.md)覆盖所有 $k>0$，包括具有额外公因子的情形。取 $u=3^kx$、$v=3^ky$，且 $3\nmid x,\ 3\nmid y$。若 $k$ 是奇数，有统一界当且仅当 $x$ 是奇数且 $x\equiv y\pmod{12}$。例如 $(3,15)$ 和 $(3,195)$ 都没有统一界，前者却逐点收敛，后者有永久分歧。整个等正阶家族占所有步长对的 $1/18$，该家族内部有界的极限比例恰为 $1/15$。
+
+### 偶数阶的证明思路
 
 若 $3^k$ 整除 $u,v$，$3^{k+1}$ 对两者都不整除，且 $k>0$ 为偶数，则**存在统一上界当且仅当**
 
@@ -155,14 +182,15 @@ $$
 
 ```powershell
 lake build IMark.Research.ParameterDensity IMark.Research.ThirdAligned IMark.Research.OddDichotomy
-lake build IMark.Research.OppositeEvenOrder
+lake build IMark.Research.OppositeEvenOrder IMark.Research.ParameterUnion
 lake env leanchecker IMark.Research.ParameterDensity --verbose
 lake env leanchecker IMark.Research.OppositeEvenOrder --verbose
+node .\scripts\replay-parameter-union.mjs
 node .\scripts\congruence-masks.mjs
 node .\scripts\odd-ranks.mjs .\IMark\Research\OddRank.lean
 node .\scripts\odd-prefixes.mjs .\IMark\Research\OddExamples.lean
 ```
 
-三条 Node.js 命令作独立复算，Lean 证明不读取它们的输出。完整核验见 [VERIFY.md](VERIFY.md)。
+四条 Node.js 命令作独立复算，Lean 证明不读取它们的输出。完整核验见 [VERIFY.md](VERIFY.md)。
 
 原论文的两道星号题中，两个步长一奇一偶且不同时被 3 整除。这里没有据此判断它们是否统一收敛。

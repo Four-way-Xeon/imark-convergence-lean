@@ -216,6 +216,22 @@ node .\scripts\reproduce-pulse-seven.mjs $solver
 node .\scripts\reproduce-pulse-merge.mjs $solver
 ```
 
+### Parameter families, numerical states and simultaneous errors
+
+Run the following commands at the repository root. See [the parameter count](PARAMETERS.md), [equal positive orders](ODD-ORDER.md), [two even steps](EVEN-ALIGNED.md), [the single divisor classification](RAY-FIFTH.md), [the score-four criterion](RAY-FOURS.md) and [the shared column](GRIDSEVEN.md) for the hypotheses. The counter in the first script checks the disjoint residue counts. The second regenerates the twelve block tables and checks examples. The third replays the local resolution proof.
+
+```powershell
+lake build IMark.Research.ParameterUnion IMark.Research.EvenAlignedTwo IMark.Research.EvenAlignedFour
+lake build IMark.Research.OddOrderFive IMark.Research.OddOrderNineExact IMark.Research.RayFifthClass
+lake build IMark.Research.RayLetterPair IMark.Research.RaySideSharp IMark.Research.RayPaidTest
+lake build IMark.Research.SevenGridWitness IMark.Research.CommonThinSquare IMark.Research.CommonThinSample
+node .\scripts\replay-parameter-union.mjs
+node .\scripts\replay-ray-fifth.mjs
+node .\scripts\replay-ray-fours.mjs
+```
+
+The export groups are `StepUnion`, `ThirdOrders`, `ThirdRatios`, `FifthGame`, `RayLetters`, `FourthValue`, `RayCosts`, `SixthHeap`, `CommonWins`, `GridSevens`, `SharedPrefixes`.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.

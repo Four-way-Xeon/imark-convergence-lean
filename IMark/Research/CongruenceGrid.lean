@@ -121,6 +121,11 @@ theorem size (k : Nat) : (witnesses k).length = 1584*(k*k) := by
   change _ = (144*11)*(k*k)
   ac_rfl
 
+/-- Retain the arithmetic witness when combining disjoint families. -/
+theorem side {p : Nat × Nat} (h : p ∈ witnesses k) : Pair p.1 p.2 := by
+  obtain ⟨i,hi,rfl⟩ := List.mem_map.mp h
+  exact (point_ok (List.mem_range.mp hi)).2.2.2
+
 theorem correct {p : Nat × Nat} (h : p ∈ witnesses k) :
     0 < p.1 ∧ p.1 < p.2 ∧ p.2 < 1296*k ∧
       PaperBound p.1 p.2 (516*ThirdResidues.cutoff p.1 p.2) := by
