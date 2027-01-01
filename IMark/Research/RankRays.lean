@@ -266,6 +266,17 @@ private theorem law_of_high (hb : High b) : Law (4*b+40) := by
   · exact fun n hn => two_rule hb (by omega)
   · exact fun n hn => three_rule hb (by omega)
 
+/-- A uniform lower bound on centre weights suffices for the ray law.
+The caller may choose any available height estimate. -/
+theorem classify_of_height (N : Nat)
+    (h : ∀ x, N ≤ x → 5 ∣ x → 2000 ≤ weight 2 3 x) :
+    Law (4*(N+10001)+40) := by
+  apply law_of_high
+  intro x hx hd
+  refine ⟨by omega, ?_⟩
+  intro y hy _ hr
+  exact h y (by omega) (by omega)
+
 /-- Explicit starting index of the ray law given a cutoff for centre hits. -/
 def tailStart (N : Nat) := 4*(3^2000*(N+5)+10001)+40
 

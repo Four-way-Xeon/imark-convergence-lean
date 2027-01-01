@@ -232,6 +232,13 @@ private theorem law_of_base {r : Nat} (hr : Base r) : Law (900*r) := by
       have hz := hr.propagate (by omega) he
       rwa [Nat.mul_div_cancel' hd] at hz
 
+/-- A uniform lower bound on centre weights suffices for the ray law.
+The caller may choose any available height estimate. -/
+theorem classify_of_height (N : Nat)
+    (h : ∀ x, N ≤ x → 5 ∣ x → 224 ≤ weight 1 4 x) :
+    Law (900*(N+1200)) :=
+  law_of_base (base_of_weight h)
+
 /-- Explicit starting index of the ray law given a cutoff for centre hits. -/
 def tailStart (N : Nat) := 900*(3^224*(N+5)+1200)
 

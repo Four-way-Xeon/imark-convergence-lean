@@ -72,14 +72,19 @@ import IMark.Research.PhaseDensity
 import IMark.Research.ProbeGenerator
 import IMark.Research.ProbeOverlap
 import IMark.Research.ProbeWindows
+import IMark.Research.PulseReachCount
+import IMark.Research.PulseTriple
 import IMark.Research.QuotientFrontier
 import IMark.Research.QuotientRatio
 import IMark.Research.RankWeightRamps
+import IMark.Research.RayActual23
 import IMark.Research.RayAutomatic
 import IMark.Research.RayCounts
 import IMark.Research.RayFloorTest
 import IMark.Research.RayGridDensity
 import IMark.Research.RayMinimum
+import IMark.Research.RaySlopeBlock
+import IMark.Research.RaySlopeBudget
 import IMark.Research.RaySlopeSingle
 import IMark.Research.RayTight
 import IMark.Research.RayWindow
@@ -90,6 +95,7 @@ import IMark.Research.Restart23
 import IMark.Research.Reverse23Decoder
 import IMark.Research.Rounds
 import IMark.Research.Sample30Density
+import IMark.Research.ScaleChangeEquivalence
 import IMark.Research.Seven
 import IMark.Research.ShortCountResidue
 import IMark.Research.SixWavesClassification

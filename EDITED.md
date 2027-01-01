@@ -1,6 +1,6 @@
 # 有限修改的传播与逐位恢复
 
-[首页](README.md) · [原游戏的计数判据](LOCAL.md) · [条件性射线分类](COUNTS.md) · [复核](VERIFY.md)
+[首页](README.md) · [第二局的全部可能尾部](CATALOG.md) · [原游戏的计数判据](LOCAL.md) · [条件性射线分类](COUNTS.md) · [复核](VERIFY.md)
 
 所有定理都在 `IMark.Long.SparseWaves` 中。导入 `IMark.Research.SparseWavesHost` 即可复核下面十个模块。两组结果均为确定性构造，没有搜索上限或概率假设。
 

@@ -131,6 +131,20 @@ node .\scripts\reproduce-thirty-pattern.mjs $solver 23 --two
 node .\scripts\reproduce-sample30.mjs $solver
 ```
 
+### Period and multiplicative grid certificates
+
+The [grid and period note](PULSES.md) gives one command per group. The following block rebuilds the ten groups with the solver on the Lean path, comparing the committed proof data without writing to the checkout.
+
+```powershell
+foreach ($group in @('scale-change', 'mirror17-anchor', 'smooth-drop', 'pulse', 'pulse-modular',
+                     'pulse-left', 'pulse-triple', 'pulse-reset', 'pulse-odd', 'pulse-sparse')) {
+  lake env node ".\scripts\reproduce-$group.mjs"
+  if ($LASTEXITCODE -ne 0) { throw "Check failed for $group" }
+}
+```
+
+The [finite slope programs](SLOPES.md) and [tail classification](CATALOG.md) use the standard Lean build. Their general conclusions do not require executing a search up to the mathematical bounds.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
@@ -201,6 +215,12 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Reverse` | Recovering a nearby outcome from two larger scales in game two |
 | `PairedProbes` | Compressed periodic probes and products at exact division depth |
 | `Edited` | Transmission of edited bits in the self-recursive variant |
+| `SlopeBudget` | A smaller threshold for reading a bounded slope with two tests |
+| `SlopeBlock` | Single-interval bound from five units of deficit per separated sample |
+| `RayCatalog` | Classification and realization of exceptional tails in game two |
+| `ScaleSignals` | Directed changes and tests on a grid of powers of two and three |
+| `Pulses` | From a period or repeated samples to explicit synchronization bounds |
+| `SparsePulses` | Period tests on a subprogression and unconditional density bounds |
 | `SharpWaves` | Optimal delays, equality cases and rational approximations for steps 3 and 15 |
 | `Opposites` | Arithmetic classification for equal positive even orders at three |
 | `WavePowers` | Exact projection and separation for every odd power of three |

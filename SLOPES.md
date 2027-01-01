@@ -4,7 +4,69 @@
 
 记 $Z(a,w)$ 为 $[a,a+w)$ 中的真实必败点个数，$L(N)=2N+7-5Z(0,N)$。若对所有 $3^j\le N<3^{j+1}$ 有 $L(N)=qj+O(1)$，称 $q$ 为有限斜率。这里的 $O(1)$ 是与 $j,N$ 无关的统一常数。
 
-[单区间定理](IMark/Research/RaySlopeSingle.lean) 给出一个只需知道上限 $p$ 的判据。两局分别取 $(d,s)=(879,1)$ 和 $(1725,6)$。任选
+## 两种更短的检验
+
+对给定的非负整数 $p$，两种方法都能一次排除或找出范围 $0\le q\le p$ 内的所有有限斜率。区别在于需要取得哪些计数。以下各节中的 $d$ 分别取所在行的系数。
+
+| 方法 | 第一局 | 第二局 | 位置范围的含义 |
+|---|---|---|---|
+| 先查必败的 5 的倍数，再按需计数 | $d=92$ | $d=186$ | 所有读取位置至多为 $3^{d(p+1)+57}$ |
+| 只数一段区间 | $d=885$ | $d=1731$ | 可取参数 $n=3^{d(2p+2)+5}$，计数从 $120n-s$ 开始 |
+
+### 两步检验
+
+记 $Z(a,w)$ 为 $[a,a+w)$ 中的必败点数，$L(N)=2N+7-5Z(0,N)$。候选斜率 $q$ 指在所有 $3^j\le N<3^{j+1}$ 上有 $L(N)=qj+O(1)$。给出任一上限 $p$，下面的[短检验](IMark/Research/RaySlopeBudget.lean)同时决定所有 $0\le q\le p$。第一局取 $d=92$，第二局取 $d=186$。
+
+1. 令 $N=3^{d(p+1)+41}$。若从 $N$ 到 `Stars.horizon u N` 的闭区间中有必败的 5 的倍数，则所有这些候选值都不成立。
+2. 若没有，第一局取 $b=900(447N+1201)$，第二局取 $b=4(3999N+10002)+40$。分别计算 $5(8b-Z(10b-1,20b))$ 或 $5(384b-Z(480b-6,960b))$，所得为真实有限斜率。
+
+所有查询的堆大小至多为 $3^{d(p+1)+57}$。原先双窗口检验的上界分别为 $3^{875(10p+1)+3007}$ 和 $3^{1721(10p+1)+3007}$。新界仍很大。给定一个 $p$ 的检验不能排除更大的有限斜率。
+
+关键是[每条射线最多十个编号](IMark/Research/RayMultiplicity.lean)。从一个足够晚的必败中心收集 $p+1$ 个分离样本。假定有有限斜率，将各样本对应到最终分类中的射线。把正向传播、还原射线和样本归一化所用的 2 的指数相加，只可能是 0 到 9。两个样本若共用同一条射线和同一编号，消去公共因子后，它们的位置比便过于接近 3 的幂，违反收集时的分离条件。每条射线对两局的斜率都至少贡献 10，因此这 $p+1$ 个样本足以排除斜率不超过 $p$。
+
+Lean 入口是 `IMark.Long.OutcomeLoss.SlopeBudget.readThrough`。`readThrough_eq` 证明它和原来的 `slopeThrough` 返回完全相同的答案，`query_bounds` 给出新范围。
+
+如果 $p$ 小于已知下界，程序直接返回 `none`。以下三次运行只使用这一初筛。
+
+```lean
+import IMark.Research.RaySlopeBudget
+
+open IMark.Long.OutcomeLoss
+
+#eval SlopeBudget.readThrough 1 4 0      -- none
+#eval SlopeBudget.readThrough 1 4 999    -- none
+#eval SlopeBudget.readThrough 2 3 1499   -- none
+```
+
+### 一次区间计数
+
+[新的单区间定理](IMark/Research/RaySlopeBlock.lean)保留原来的区间和等式。设 $p$ 是待检验的斜率上限，第一局取 $(d,s)=(885,1)$，第二局取 $(d,s)=(1731,6)$。只需任选
+
+$$
+n\ge3^{d(2p+2)+5},\quad a=120n-s,\quad w=(3^{10}-1)120n.
+$$
+
+对每个 $q\le p$，仍有
+
+$$
+2w-5Z(a,w)=10q\quad\Longleftrightarrow\quad q\text{ 是真实有限斜率}.
+$$
+
+若 $2w-5Z(a,w)>10p$，恰好排除了不超过 $p$ 的所有候选。令 $n$ 取上述下界，逐点收敛等价于对每个 $p$ 都得到严格不等式。
+
+[五份亏损引理](IMark/Research/RayChargeFive.lean)解释了为什么能减少样本。记 $z(x)$ 为必败点的指示函数，$D(x)=2-Z(x,5)$，$E(x)=4z(x)+3z(x+1)+2z(x+2)+z(x+3)$。滑动计数满足
+
+$$
+\sum_{x=a}^{b-1}D(x)+5Z(a,b-a)+E(b)=2(b-a)+E(a).
+$$
+
+若全局亏损不大，每个额外必败点的右侧不远处必有亏损。假设某个样本附近的亏损总量又小于 5，把它左右两侧分别分成五个长段，各能挑出一个零亏损段。两段内部都能选出从 5 的倍数开始、恰好符合通常余数模式的五格窗口，起点分别记为 $a,b$。此时 $E(a)=E(b)=3$，两端之间的亏损总量必须是 5 的倍数。它又必须为正，矛盾。因此每个充分分离的样本至少贡献 5 份亏损，所需样本数可由 $10p+8$ 降为 $2p+2$。
+
+Lean 命名空间为 `IMark.Long.OutcomeLoss.SlopeBudget`，定理为 `block_iff`、`block_above_iff` 和 `pointwise_iff_blocks`。
+
+## 原单区间检验与证明背景
+
+[原单区间定理](IMark/Research/RaySlopeSingle.lean) 给出一个只需知道上限 $p$ 的判据。两局分别取 $(d,s)=(879,1)$ 和 $(1725,6)$。任选
 
 $$
 n\ge 3^{d(10p+8)+3002},\qquad a=120n-s,\qquad w=(3^{10}-1)120n.
@@ -22,7 +84,7 @@ $$
 
 这里有个容易混淆的量词。一次计算能同时排除 $0$ 到 $p$ 的所有斜率，也可能从中找出唯一的正确斜率。要证明不存在任何有限斜率，还需要对**所有** $p$ 证明不等式。这个判据没有给出一个能决定统一收敛的固定搜索终点。
 
-## 可以直接调用的 Lean 程序
+## 原双窗口程序及其他接口
 
 [另一种有限判定方法](IMark/Research/RaySlope.lean) 先检查一个窗口中有无零分的 5 的倍数，需要时再数一个区间。[Linear.no_centers](IMark/Research/RaySlopeCutoff.lean) 保证，若有限斜率等于 $p$，则所有零分的 5 的倍数都严格小于 $3^{(d-4)(10p+1)}$。整个程序查询的堆大小至多为 $3^{(d-4)(10p+1)+3007}$，见 `query_bounds`。
 
@@ -76,7 +138,9 @@ $$
 在仓库根目录用 PowerShell 7 运行
 
 ```powershell
-lake build IMark.Research.RaySlopeSingle IMark.Research.RayFloorTest
+lake build IMark.Research.RaySlopeBlock IMark.Research.RaySlopeSingle IMark.Research.RayFloorTest
+lake env leanchecker IMark.Research.RaySlopeBudget --verbose
+lake env leanchecker IMark.Research.RaySlopeBlock --verbose
 lake env leanchecker IMark.Research.RaySlopeSingle --verbose
 lake env leanchecker IMark.Research.RayFloorTest --verbose
 ```
