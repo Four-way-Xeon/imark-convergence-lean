@@ -249,12 +249,20 @@ There are additional necessary conditions for **uniform** convergence. Use the c
 * For subtractions 1 and 4 suppose $c$ is a uniform bound. Put $s=\lfloor(\max(80,\lfloor(c+1)/5\rfloor)+11)/6\rfloor$. For every $n\ge8$ there are $d\mid5184$ and $dn-4\le k\le d(n+4s)+2$ with $A(k+1)<A(k)+4$. See [Cover.slow](IMark/Research/Transfer14CoverSlow.lean).
 * For subtractions 2 and 3 call $m$ a hit here if $m\bmod9\ge3$, the departing block contains two zeros and $A(m+1)<A(m)+4$. If $c$ is a uniform bound and $4^k>c+35$, every $t>0$ admits a hit $dt+s$ with $36\mid d\mid6^{4k+7}$ and $s\in\{-4,-3,-2,-1,3\}$. For each $w>0$ the number of these hits below $N$ whose residue modulo $36w$ belongs to the same five classes is at least $2\lfloor N/(6w\,6^{4k+7})\rfloor$. See [RayGrid.cover](IMark/Research/RayGrid.lean) and [RayGrid.lower_density](IMark/Research/RayGridDensity.lean).
 
-## 11. Logarithmic or superlogarithmic prefix loss
+## 11. Logarithmic growth or a log-square lower bound
 
 Let $A(N)$ count the true zeros in $[0,N)$ and put $L(N)=2N+7-5A(N)$. The 7 is a boundary correction. The [slope dichotomy](IMark/Research/OutcomeSlope.lean) gives two mutually exclusive alternatives in each game.
 
 * Under pointwise convergence, $L(N)/\log_3 N\to+\infty$.
 * Under pointwise failure, $L(N)=p\log_3 N+O(1)$. In the first game $p$ is a positive multiple of 10. In the second game it is 15 or a multiple of 5 at least 25. These are constraints on an eventual coefficient, with no assertion that every such value is attainable.
+
+The [quantitative dichotomy](IMark/Research/Cascade.lean) strengthens the first case. Pointwise convergence is equivalent to the following count estimate at *all* scales. Use $C=903$ for subtractions 1 and 4 or $C=1749$ for subtractions 2 and 3.
+
+$$
+\forall k\ge 1,\qquad N\ge 3^{Ck}\quad\Longrightarrow\quad k^2+5A(N)\le 2N+7.
+$$
+
+It suffices, in the other direction, to have a fixed positive integer $d$ and arbitrarily large $k$ with $L(N)\ge k^2$ at some $N\le 3^{dk}$. The distinction between these two sets of quantifiers is formalized in `pointwise_iff_peaks`. Under pointwise convergence, each $[Y,3457Y)$ with $Y\ge H3^{(C-28)k}$ contains $k$ losses outside the ordinary pair of residue classes, pairwise separated by at least $H$. See [the finite dichotomy for game one](IMark/Research/Cascade14.lean), [the corresponding quadratic budget for game two](IMark/Research/Cascade23Quadratic.lean), the [separation argument](IMark/Research/CascadeLift.lean) and [phase amplification](IMark/Research/CascadeAmplify.lean). The [proof guide](CASCADE.md) explains where each constant enters.
 
 Equivalently, pointwise convergence holds exactly when $4n-5\#\{m\in[n,3n):G(m)=0\}$ is unbounded above. Even testing $[dn-s,3dn-s)$ at every sufficiently large integer $n$ works for any fixed $d\ge1$ and $0\le s\le d$, with $4dn$ as the reference. See [OutcomeDichotomy](IMark/Research/OutcomeDichotomy.lean).
 

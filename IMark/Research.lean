@@ -6,6 +6,7 @@ import IMark.Research.AdjacentFull14
 import IMark.Research.AdjacentFull23
 import IMark.Research.AmplificationBounds
 import IMark.Research.AutomaticPower
+import IMark.Research.Cascade
 import IMark.Research.Column14Density
 import IMark.Research.Column14Terminal
 import IMark.Research.Common17Density

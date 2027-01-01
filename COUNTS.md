@@ -20,11 +20,11 @@ $$
 | 情形 | 前缀缺口 $L(N)$ | 对猜测的含义 |
 |---|---|---|
 | 有限斜率 | 存在固定整数 $p$ 和常数 $C$，所有 $N\ge1$ 都满足 $\lvert L(N)-pj\rvert\le C$ | 有些合法猜测永远不能纠正 |
-| 超过所有固定斜率 | 对每个常数 $C$，从某个 $j$ 起，所有 $N\ge3^j$ 都有 $L(N)>C(j+1)$ | 每个固定起点的所有合法猜测最终都能纠正 |
+| 对数平方下界 | 对所有 $N\ge1$，$L(N)\ge\lfloor j/C\rfloor^2$，两局分别取 $C=903,1749$ | 每个固定起点的所有合法猜测最终都能纠正 |
 
 第一行的斜率唯一。减法 1、4 时，$p$ 是正的 10 的倍数。减法 2、3 时，$p=15$ 或 $p$ 是至少 25 的 5 的倍数。这里只列出必要限制，没有声称所有这些斜率都能实现。
 
-等价地，$L(N)/\log_3N$ 要么趋于上述某个整数，要么趋于正无穷。Lean 的原始陈述是表中的整数不等式，见 [slope_dichotomy](IMark/Research/OutcomeSlope.lean) 和 [unique](IMark/Research/OutcomeSlope.lean)。目前还没有判定实际走哪一支。
+第二行的[对数平方证明](CASCADE.md)给出更强的定量界，Lean 入口为 [Cascade.dichotomy](IMark/Research/Cascade.lean)。它加强了早先的发散结论。作为推论，$L(N)/\log_3N$ 要么趋于上述某个整数，要么趋于正无穷。Lean 的原始陈述是表中的整数不等式，见 [slope_dichotomy](IMark/Research/OutcomeSlope.lean) 和 [unique](IMark/Research/OutcomeSlope.lean)。目前还没有判定实际走哪一支。
 
 ## 2. 一个更短的区间检验
 

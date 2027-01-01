@@ -168,6 +168,9 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `Copies` | Opening words on smooth squares, two-window diversity and five consecutive hits |
 | `ProjectionBounds` | Half-scale density and reductions to starts of weight zero or one |
 | `Strips` | Neighbours, missing residues, three rows and a ternary chain |
+| `CascadeDescent` | Finite dyadic descent or many nearby centres in each game |
+| `CascadePacking` | Scaled sources, separation, nine colours and the packing equivalence |
+| `LogSquare` | Phase amplification and the log-square dichotomy |
 | `Repetitions` | Four copies, ten patterns, exact counts and shift disagreements |
 | `Seventeen` | Common progression, two densities and first-game propagation |
 | `Thirds` | Triple-scale descent and paired win tests |
