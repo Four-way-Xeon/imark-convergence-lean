@@ -156,6 +156,19 @@ lake env node .\scripts\reproduce-cross.mjs
 lake env node .\scripts\reproduce-pulse-difference.mjs
 ```
 
+### Interval games and finite-state convergence tests
+
+[All nonempty initial intervals of subtraction sizes](INTERVAL.md) have a classification for every single divisor. The proof includes the exact optimum for subtraction by one and explicit linear upper and lower estimates for the convergent nonuniform case. The [automatic-input theorem](RAY-POINTWISE.md) separately requires a correct automaton for the division inputs. The [weight theorem](RAY-WEIGHT.md) does not assume the two starred sequences have such automata.
+
+```powershell
+lake build IMark.Research.IntervalAll IMark.Research.RayOneClass IMark.Research.RayPointwiseExamples IMark.Research.RaySixClass IMark.Research.RayWeightCertificate
+node .\scripts\replay-interval.mjs
+node .\scripts\replay-ray-single.mjs
+node .\scripts\replay-ray-digits.mjs
+```
+
+The first two scripts recompute games from heap zero. The third regenerates the [base-six automaton](RAY-DIGITS.md) with 28 nonempty-prefix states and one initial state. It checks 349 histories and 2,094 transitions. The new export groups are `Consecutive`, `SingleModThree`, `DrivenPointwise`, `SixDigits` and `AutomaticWeight`.
+
 ## Optional export checks
 
 Use PowerShell **7.4 or newer** so redirecting native output preserves the byte stream. After a successful build, run one group or all groups. This requires the Lean distribution's `leanexport`, `nanoda_bin`, `leanchecker-paranoid`, `con-leche` and `con-ron` executables. Availability can vary by platform.
