@@ -179,6 +179,13 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `RayThreshold` | Effective cutoffs and the single-interval test for any slope ceiling |
 | `RayRates` | Local counts, classification and the decision procedure for a lower rate |
 | `RayFloors` | Explicit additive constants for both unconditional high-rate bounds |
+| `SixWaves` | Separation of pointwise and uniform convergence for steps 3 and 15 |
+| `WavePowers` | Exact projection and separation for every odd power of three |
+| `TwoOrders` | Growing winning progressions, doubling and balanced ternary obstructions |
+| `ThirdPowers` | Residue and parity control and a positive family at each 3-adic order |
+| `OddSteps` | Odd-step classification, witnesses, instances and divisibility obstructions |
+| `Congruence` | Full-value bounds on residue classes and explicit lists of positive pairs |
+| `StepProportions` | Counting distinct pairs and proving the two lower proportions |
 | `Repetitions` | Four copies, ten patterns, exact counts and shift disagreements |
 | `Seventeen` | Common progression, two densities and first-game propagation |
 | `Thirds` | Triple-scale descent and paired win tests |

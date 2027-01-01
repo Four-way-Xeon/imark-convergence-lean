@@ -50,11 +50,15 @@ import IMark.Research.NestedFull23
 import IMark.Research.NineSlice23
 import IMark.Research.OddCover
 import IMark.Research.OddDensity
+import IMark.Research.OddExamples
 import IMark.Research.OddMassBound
+import IMark.Research.OddThreeSeven
+import IMark.Research.OddTripleTrack
 import IMark.Research.OneBitTimes
 import IMark.Research.Orbits
 import IMark.Research.OutcomeCommon
 import IMark.Research.OutcomeSlope
+import IMark.Research.ParameterDensity
 import IMark.Research.PeriodCopyShift
 import IMark.Research.PhaseConfinement
 import IMark.Research.PhaseDensity
@@ -76,6 +80,8 @@ import IMark.Research.ResidueFamilySingle
 import IMark.Research.Restart23
 import IMark.Research.Sample30Density
 import IMark.Research.Seven
+import IMark.Research.SixWavesFamily
+import IMark.Research.SixWavesPointwise
 import IMark.Research.SlidingWeight
 import IMark.Research.SmallOdd
 import IMark.Research.SparseAlignedBridge
@@ -85,10 +91,12 @@ import IMark.Research.SparseRange14
 import IMark.Research.SparseRangeTail
 import IMark.Research.SparseTwelveDensity
 import IMark.Research.SparseWeightTests
+import IMark.Research.SumLayers
 import IMark.Research.SymmetricParity
 import IMark.Research.TernarySamples23Density
 import IMark.Research.TernaryShellInterior
 import IMark.Research.TernaryStars
+import IMark.Research.ThirdAligned
 import IMark.Research.Thirty
 import IMark.Research.ThirtyDefects
 import IMark.Research.ThirtyMass

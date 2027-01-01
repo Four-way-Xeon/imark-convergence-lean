@@ -101,3 +101,27 @@ For odd subtractions, take colour 0 on even heaps. Several consequences follow.
 * For an arbitrary finite $D$ choose a positive common multiple $M$. It suffices that all subtractions be odd and that $S$ cover every odd residue modulo $2M$. In particular one can include $1,3,\ldots,2M-1$ and any further odd steps. At even heaps subtract to residue 1 modulo $2M$. At odd heaps subtract to residue 0 modulo $2M$. The [cover theorem](IMark/Research/OddCover.lean) allows other representatives as well.
 
 Both starred rows contain an even subtraction. These parity specializations do not decide them.
+
+## 6. Pointwise convergence without a uniform time
+
+Let $A=3^{2j+1}$ for any $j\ge0$. With subtraction steps $A,5A$ the [separation theorem](IMark/Research/SixWavesFamily.lean) gives agreement with truth from the absolute heap $\max(3900A,9a+228A)$ for every start $a$ and every initial history. No finite delay works for all starts, even for legal constant-one histories.
+
+For $A=3$ write $Z(m)=[G(3m)=0]$. For $m\equiv3\pmod6$ and sufficiently late updates, the predicted zero indicator $P(m)$ at heap $3m$ satisfies
+
+$$
+ P(m) \iff \neg Z(m/3)\ \land\
+ \big(P(m-6)\lor(Z((m-1)/2)\land Z((m-5)/2))\big).
+$$
+
+A [pair of intervals](IMark/Research/SixWavesBands.lean) reproduces at every $z=216\cdot6^k$. On $m\equiv3\pmod6$ the indicator $Z$ is true throughout $[z-39,2z-15]$ and false throughout $[2z-9,4z-9]$. At start $27z-21$ the [all-one guess](IMark/Research/SixWavesUnbounded.lean) disagrees with the true outcome at offsets $30+18i$ for $0\le i<z/3$. A later interval forces [a common numerical window](IMark/Research/SixWavesReset.lean), giving [pointwise convergence](IMark/Research/SixWavesPointwise.lean). For the higher odd powers, the outcomes on multiples of $A$ [project exactly](IMark/Research/SixWavesPower.lean) onto those for $A=3$. The [Chinese proof](SEPARATION.md) and [numerical replay](scripts/replay-six.mjs) explain the bounds and endpoint conventions.
+
+## 7. Classifications and proportions
+
+Fix the divisor set at 2 and 3. Among all $0<u<v<N$, the [lower proportions](IMark/Research/ParameterDensity.lean) of uniform and nonuniform pairs are at least $11/5832$ and $59/144$ respectively. These are lower bounds on two separate liminfs. The proof uses rational cross-products and duplicate-free lists.
+
+* [Common factor three](IMark/Research/ThirdMixed.lean). Multiples of three with mixed parity never synchronize uniformly. On a progression avoiding multiples of three only division by two can block a zero. [Winning progressions grow](IMark/Research/ThirdGrowth.lean) and any uniform bound would generate incompatible [losing progressions](IMark/Research/ThirdFinite.lean).
+* [Distinct positive 2-adic orders](IMark/Research/EvenMixed.lean). Two even steps with different 2-adic orders never synchronize uniformly. On odd heaps the analogous growth uses tripling. Differences of two descendants use digits $-1,0,1$ in balanced ternary.
+* [Two odd steps, different residues modulo three](IMark/Research/OddDichotomy.lean). Pointwise convergence is equivalent to a uniform time. Both hold exactly when $4\nmid u+v$, $9\nmid u+v$, $9\nmid3u+v$, $9\nmid u+3v$ and some interval $[L,L+2v)$ has no even losing heap. Such a witness gives $18L+78v$. The [game with steps 3 and 7](IMark/Research/OddThreeSeven.lean) satisfies all four arithmetic tests but has no such interval.
+* [Positive congruence classes](IMark/Research/CongruenceGrid.lean) give a bound $5160uv(v-u)$ for the explicit list counted above. [Another family](IMark/Research/ThirdAligned.lean) allows every common power $3^k$ with $k>0$ if the reduced steps are odd, congruent modulo 12 and prime to three.
+
+See [the counting argument and parameter ranges](PARAMETERS.md). The mixed-parity examples with sum five do not meet the hypotheses of either obstruction above.
