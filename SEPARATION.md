@@ -96,13 +96,62 @@ $$
 
 对 $m=0$ 起的所有下标均成立。这只比较输赢。对齐起点的全 1 预测也保持同样的输赢对应，因此所有错误样本都能搬过去。在其他余数类上，[ExactThird.outside](IMark/Research/ExactThirdSync.lean) 给出完整分值在 $a+38A$ 后相同。最后仍用五个连续的 $A$ 倍数同步其余位置，得到上式中的绝对期限。
 
-## 6. 独立复算
+### 每乘一次 3，答案就翻转一次
+
+[完整分类](IMark/Research/SixWavesClassification.lean)允许任意 $A=3^k$，包括 $k=0$。所有成员都逐点收敛。**存在统一界当且仅当 $k$ 是偶数。** 因此 $(1,5),(3,15),(9,45),(27,135)$ 的答案依次为有、无、有、无。
+
+$k=0$ 时可取 642。正偶数 $k$ 时可取 $281A$，这两个常数都只用作上界。在后一情形，[偶数位置的证明](IMark/Research/SixWavesEven.lean)先排除了所有 $m>0$ 为偶数时的 $G_A(Am)=0$。这是因为处于前一层的除三选项有不同的奇偶规律。再用模 108 的有限表，给可以传递零分分歧的位置分配严格下降的整数等级。最后对完整分值沿两个减法向前回溯，用模 27 的限制截断分歧。见[同步证明](IMark/Research/SixWavesEvenSync.lean)。
+
+## 6. 最坏等待时间的精确公式
+
+本节只考虑 $(3,15)$。令 $F(a)$ 为所有合法初值在起点 $a$ 之后永久同分所需的最小偏移，$T(a)$ 只要求是否为零相同。真实序列本身也是合法轨迹，因而永久同分就表示永久正确。[定义和最小性](IMark/Research/SixWavesSharpDelay.lean) · [主定理 optimal](IMark/Research/SixWavesSharp.lean)
+
+对 **每一个** $a\ge0$ 都有
+
+$$
+ 2T(a)\ \le\ 2F(a)\ \le\ a+380.
+$$
+
+$2T(a)=a+380$ 和 $2F(a)=a+380$ 各自都等价于
+
+$$
+ a+146=864\cdot6^k\qquad(k\ge0).
+$$
+
+所以 380 已是最优常数。最初三个取等的起点依次为 718、5,038、30,958，等待时间为 549、2,709、15,669。若从起点往右移动一格且仍在下述区间内，等待时间恰好减少一步，**最终开始永远正确的那一堆保持不变**。
+
+具体取 $z=36\cdot6^k$。在 $24z-146\le a\le36z-300$ 上有
+
+$$
+ a+F(a)=a+T(a)=36z-29.
+$$
+
+$k\ge2$ 时[右端可延至](IMark/Research/SixWavesSharpDelay.lean) $36z-92$。特别地，第 3 节以 $z=216\cdot6^j$ 为参数的起点 $a=27z-21$ 全部满足 $F(a)=T(a)=9z-8$。
+
+### 取等点是怎样出现的
+
+* 令 $z=216\cdot6^j$。起点 $a=24z-146$ 时，初值末格是 $3(8z-44)$。在归一化位置 $8z-39$ 处，减 5 正好读到这格。随后一串位置会保留关于这一格的信息。在实际堆 $36z-30$，**预测为零恰好等价于初值末格为零**，对任意自然数初值都成立。从下一堆起所有合法轨迹完整同分。见 [echo](IMark/Research/SixWavesSharpGap.lean) 和 [profile](IMark/Research/SixWavesSharp.lean)。
+* 对 $z=1296\cdot6^j$，在 $6z-91\le a\le36z-92$ 内，依次利用归一化位置约为 $3z,9z/2,6z,8z,12z$ 的五组[同步窗口](IMark/Research/SixWavesSharpUpper.lean)。对较早的起点，$8z-39$ 处的减法后继已经由递推决定，因而可以较早纠错。最后一组窗口涉及连续五个值 $1,0,1,3,1$。其中一个关键步骤是[确定堆 $12z-6$ 的分值为 2](IMark/Research/SixWavesSharpTwo.lean)。
+* 最初 $0\le a\le7684$ 由[短区间证书](IMark/Research/SixWavesSharpShort.lean)和[第一个取等点](IMark/Research/SixWavesSharpFirst.lean)覆盖。每次只从除法选项、前驱及最小缺失值推导本格允许的分值。下一组大区间从 $6\cdot1296-91=7685$ 恰好接上。
+
+### 所有中间比例也都会出现
+
+[有理数形式的极限定理](IMark/Research/SixWavesSharpSpectrum.lean)证明，对任意正整数 $p,q$ 满足 $2p\le q$，在任意大的起点之后都能再找到一个 $a$，使得
+
+$$
+ F(a)=T(a),\qquad 0\le qF(a)-pa<p+q.
+$$
+
+另有任意晚的共同等待时间 63。除以 $qa$ 就得到任一给定有理比例都能被逼近到任意精度。由有理数稠密性、取等点和全域上界可得，$T(a)/a$ 与 $F(a)/a$ 的聚点集均为 $[0,1/2]$，甚至能在 $F=T$ 的同一列起点上逼近。这段关于实数的表述是上述整数定理的推论。
+
+## 7. 独立复算
 
 在仓库根目录用 PowerShell 7 运行
 
 ```powershell
-lake build IMark.Research.SixWavesPointwise
-lake env leanchecker IMark.Research.SixWavesPointwise --verbose
+lake build IMark.Research.SixWavesClassification IMark.Research.SixWavesSharp
+lake env leanchecker IMark.Research.SixWavesClassification --verbose
+lake env leanchecker IMark.Research.SixWavesSharp --verbose
 node .\scripts\replay-six.mjs
 ```
 
@@ -116,4 +165,4 @@ node .\scripts\replay-six.mjs
 | 3 | 46,656 | 1,259,691 | 15,552 | 279,948 | 419,896 |
 | 4 | 279,936 | 7,558,251 | 93,312 | 1,679,628 | 2,519,416 |
 
-表中的精确时间只报告这五次复算。每个固定起点最终收敛以及不存在共同上界，都由通用的 Lean 证明给出。
+表中的 $F=T=9z-8$ 已由 [sample_all](IMark/Research/SixWavesSharp.lean) 对所有 $k$ 证明。脚本另行核对前 7,685 个起点的上界及取等条件，再检查五组取等点和对应区间的右端。它区分只猜错分值和连输赢也猜错的情形。

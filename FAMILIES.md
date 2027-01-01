@@ -115,6 +115,18 @@ $$
 
 A [pair of intervals](IMark/Research/SixWavesBands.lean) reproduces at every $z=216\cdot6^k$. On $m\equiv3\pmod6$ the indicator $Z$ is true throughout $[z-39,2z-15]$ and false throughout $[2z-9,4z-9]$. At start $27z-21$ the [all-one guess](IMark/Research/SixWavesUnbounded.lean) disagrees with the true outcome at offsets $30+18i$ for $0\le i<z/3$. A later interval forces [a common numerical window](IMark/Research/SixWavesReset.lean), giving [pointwise convergence](IMark/Research/SixWavesPointwise.lean). For the higher odd powers, the outcomes on multiples of $A$ [project exactly](IMark/Research/SixWavesPower.lean) onto those for $A=3$. The [Chinese proof](SEPARATION.md) and [numerical replay](scripts/replay-six.mjs) explain the bounds and endpoint conventions.
 
+### Parity and the sharp waiting time
+
+For **every** $A=3^k$, $k\ge0$, the game with steps $A,5A$ converges from every fixed start. [A uniform time exists exactly for even $k$](IMark/Research/SixWavesClassification.lean). At $k=0$ one may take 642 and at positive even $k$ one may take $281A$.
+
+For $A=3$, write $F(a)$ and $T(a)$ for the least permanent delays at start $a$ over all legal histories, for the complete score and for the outcome respectively. The [sharp bound](IMark/Research/SixWavesSharp.lean) is
+
+$$
+ 2T(a)\le2F(a)\le a+380.
+$$
+
+Either delay attains $(a+380)/2$ exactly at $a=864\cdot6^j-146$, $j\ge0$. In fact for $z=36\cdot6^j$ and $24z-146\le a\le36z-300$ the common absolute deadline is $a+F(a)=a+T(a)=36z-29$. Thus on the starts $27z-21$ in the previous paragraph with $z=216\cdot6^j$ both delays are exactly $9z-8$. The [integer approximation theorem](IMark/Research/SixWavesSharpSpectrum.lean) gives arbitrarily late starts with $F=T$ and $0\le qF-pa<p+q$ for any fixed integers $0<2p\le q$. There are also arbitrarily late starts with $F=T=63$. Consequently both ratios, formed by dividing the delay by the start, have the full interval $[0,1/2]$ as their common set of subsequential limits.
+
 ## 7. Classifications and proportions
 
 Fix the divisor set at 2 and 3. Among all $0<u<v<N$, the [lower proportions](IMark/Research/ParameterDensity.lean) of uniform and nonuniform pairs are at least $11/5832$ and $59/144$ respectively. These are lower bounds on two separate liminfs. The proof uses rational cross-products and duplicate-free lists.
@@ -125,3 +137,7 @@ Fix the divisor set at 2 and 3. Among all $0<u<v<N$, the [lower proportions](IMa
 * [Positive congruence classes](IMark/Research/CongruenceGrid.lean) give a bound $5160uv(v-u)$ for the explicit list counted above. [Another family](IMark/Research/ThirdAligned.lean) allows every common power $3^k$ with $k>0$ if the reduced steps are odd, congruent modulo 12 and prime to three.
 
 See [the counting argument and parameter ranges](PARAMETERS.md). The mixed-parity examples with sum five do not meet the hypotheses of either obstruction above.
+
+### Equal positive even orders at three
+
+Let $k>0$ be even, $u=3^k x$ and $v=3^k y$, with $0<x<y$ and $3\nmid xy$. Then a uniform bound exists **if and only if** both $x,y$ are odd, $x\equiv y\pmod4$ and $9\nmid x+y$. This [classification](IMark/Research/OppositeEvenOrder.lean) requires no coprimality of $x,y$ and no restriction on their ratio. The [Chinese proof outline](PARAMETERS.md) describes the finite residue set, its closure under affine permutations and the argument ruling out persistent even zeros.

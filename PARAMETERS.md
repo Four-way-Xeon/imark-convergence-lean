@@ -123,13 +123,41 @@ $$
 
 余数表只使用可在模 144 下识别的部分，包括偶数公因子 $k=2,4,8$ 的测试。它不会把未通过排除测试的参数自动归为收敛。
 
-## 6. 复核
+## 6. 两个减数有同样多的因子 3，且这个数为正偶数
+
+若 $3^k$ 整除 $u,v$，$3^{k+1}$ 对两者都不整除，且 $k>0$ 为偶数，则**存在统一上界当且仅当**
+
+$$
+ u,v\ \text{均为奇数},\qquad u\equiv v\pmod 4,\qquad 3^{k+2}\nmid u+v.
+$$
+
+设 $x=u/3^k,\ y=v/3^k$，也就是同时除去全部因子 3。等价的检验是 $x,y$ 都是奇数、模 4 相同且 $9\nmid x+y$。这里允许 $x,y$ 仍有其他公因子。见 [equal_even_order 和 even_classification](IMark/Research/OppositeEvenOrder.lean)。
+
+| $u,v$ | $x,y$ | 结论 |
+|---|---|---|
+| $9,45$ | $1,5$ | 有统一界 |
+| $45,225$ | $5,25$ | 仍有统一界 |
+| $9,153$ | $1,17$ | 无统一界，约化后的和为 18 |
+| $9,63$ | $1,7$ | 无统一界，模 4 不同 |
+
+前三行约化后模 3 余数不同，最后一行余数相同。对满足三项检验的减数，若 $x,y$ 模 3 相同，直接使用 [ThirdLayers.family](IMark/Research/ThirdAligned.lean)。若两者模 3 不同，写 $x+y=6h$，则 $h$ 与 6 互素。设 $Z(n)$ 表示 $G(3^k n)=0$。困难在于排除任意晚的偶数 $n$ 仍有 $Z(n)$。
+
+1. [关键余数类](IMark/Research/OppositeCritical.lean)把偶数零点归约到 $n\equiv6\pmod{12}$。在这列内，足够晚的零点能往回退 $12h$，所以一旦在某个模 $12h$ 的类上缺了一次，往后这个类都不会再有零点。只剩有限个类有可能一直为零。它们可以用 $n\bmod h$ 编号。
+2. 对 $p=x,y$，[仿射回溯](IMark/Research/OppositeAffine.lean)给出从 $Z(18(n+p))$ 逆推 $Z(n)$ 的规律，另有乘数 162 的版本。模 $h$ 时相关映射都是置换。若某些类一直为零，对应集合在置换下封闭。两种平移之差为 $y-x\equiv-2x\pmod h$。因 $h$ 为奇数，便能消去平移，再利用 $18^2=2\cdot162$ 得到对乘 2 的封闭性。见 [ThirdAffine.closed](IMark/Research/ThirdAffineClosed.lean)。
+3. 在这个集合里，[奇数零点会被排除](IMark/Research/OppositeLive.lean)，而晚期 3 倍数翻倍时一定改变输赢。写 $y-x=4^{b+1}d$，其中 $4\nmid d$。选取适当的 $n\equiv6\pmod{12}$，再按 $d$ 的奇偶选 $i=b$ 或 $b+1$。此时奇数 $2\cdot4^i n+x$ 的两个减法后继分别因翻倍规律和[低一层的除三阻断](IMark/Research/OppositePowers.lean)而非零，且这堆没有其他合法走法。于是得到一个本应被排除的奇数零点。见 [最终矛盾](IMark/Research/OppositeFork.lean)。
+4. 所以一直为零的关键类为空。所有足够晚的偶数都非零，进而用[降秩和回溯](IMark/Research/OppositeSync.lean)得到统一期限。
+
+本节的判据只需要算整除和余数。充分性给的是上界存在性。它没有声称每组参数的最小等待时间都已求出。
+
+## 7. 复核
 
 仓库根目录的 PowerShell 7 命令如下。
 
 ```powershell
 lake build IMark.Research.ParameterDensity IMark.Research.ThirdAligned IMark.Research.OddDichotomy
+lake build IMark.Research.OppositeEvenOrder
 lake env leanchecker IMark.Research.ParameterDensity --verbose
+lake env leanchecker IMark.Research.OppositeEvenOrder --verbose
 node .\scripts\congruence-masks.mjs
 node .\scripts\odd-ranks.mjs .\IMark\Research\OddRank.lean
 node .\scripts\odd-prefixes.mjs .\IMark\Research\OddExamples.lean

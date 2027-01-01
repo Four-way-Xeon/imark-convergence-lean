@@ -16,7 +16,7 @@ open Tracks
 
 variable {a n z : Nat} {f : Nat → Nat}
 
-private theorem off (hf : Follows 3 15 a f) (late : a+63 ≤ n) (unit : ¬3 ∣ n) :
+theorem off (hf : Follows 3 15 a f) (late : a+63 ≤ n) (unit : ¬3 ∣ n) :
     f n = value 3 15 n := by
   have two (m : Nat) (l : a+15 ≤ m) (e : m%4 = 2) (d : ¬3 ∣ m) : f m ≠ 0 := by
     have hit := (Planes.Triple.parity (v := 15) (by decide) (by decide) (by decide)

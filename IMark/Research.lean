@@ -55,6 +55,8 @@ import IMark.Research.OddMassBound
 import IMark.Research.OddThreeSeven
 import IMark.Research.OddTripleTrack
 import IMark.Research.OneBitTimes
+import IMark.Research.OppositeClassification
+import IMark.Research.OppositeEvenOrder
 import IMark.Research.Orbits
 import IMark.Research.OutcomeCommon
 import IMark.Research.OutcomeSlope
@@ -80,8 +82,10 @@ import IMark.Research.ResidueFamilySingle
 import IMark.Research.Restart23
 import IMark.Research.Sample30Density
 import IMark.Research.Seven
+import IMark.Research.SixWavesClassification
 import IMark.Research.SixWavesFamily
 import IMark.Research.SixWavesPointwise
+import IMark.Research.SixWavesSharp
 import IMark.Research.SlidingWeight
 import IMark.Research.SmallOdd
 import IMark.Research.SparseAlignedBridge

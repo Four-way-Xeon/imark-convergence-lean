@@ -41,27 +41,39 @@ const step = Array.from({ length: 32 }, (_, gate) =>
     return (state % 625) * 5 + next
   }))
 
-function chain(a, r, z) {
-  let states = []
-  for (let code = 0; code < 3125; code++) {
-    let ok = true
-    let t = code
-    for (let i = 4; i >= 0; i--) {
-      const n = a + r + 3*i
-      const max = 2 + Number(n % 2 === 0) + Number(n % 3 === 0)
-      if (t % 5 > max) ok = false
-      t = Math.floor(t / 5)
-    }
-    if (ok) states.push(code)
+// A legal seed may use any score between zero and the number of moves.
+// Classify the 5^5 candidate histories once for each vector of upper bounds.
+const seeds = new Map()
+function initial(b) {
+  const limits = Array.from({ length: 5 }, (_, i) => {
+    const n = b + 3*i
+    return Number(n >= 3) + Number(n >= 15)
+      + Number(n > 0 && n % 2 === 0) + Number(n > 0 && n % 3 === 0)
+  })
+  const key = limits.join('')
+  if (seeds.has(key)) return seeds.get(key)
+  let states = [0]
+  for (const limit of limits) {
+    const extended = []
+    for (const t of states) for (let d = 0; d <= limit; d++) extended.push(5*t+d)
+    states = extended
   }
+  seeds.set(key, states)
+  return states
+}
+
+function chain(a, r, probe) {
+  let states = initial(a+r)
   const seen = new Int32Array(3125)
-  let ones = 781 // 11111 in base five
+  let ones = 781 // 11111 in base five, used only on the late test family
+  // The last seed position is >= 12. Its legal guesses include both 0 and 1.
   let last = a+r+12
+  let lastZero = last
   let witnessed = 0
   let n = a+r+15
-  const lastProbe = a + 30 + 18 * (z/3 - 1)
-  while (states.length > 1 || (r === 0 && n <= lastProbe)) {
-    assert.ok(n <= 54*z+50, 'predictions outlived the proved common frame')
+  const lastProbe = probe && r === 0 ? a + 30 + 18 * (probe/3 - 1) : -1
+  while (states.length > 1 || n <= lastProbe) {
+    assert.ok(n < trueScore.length, 'prediction ran beyond the computed scores')
     const row = step[divisions(n)]
     const out = []
     for (const state of states) {
@@ -70,10 +82,11 @@ function chain(a, r, z) {
       seen[next] = n
       out.push(next)
       if (next % 5 !== trueScore[n]) last = n
+      if ((next % 5 === 0) !== (trueScore[n] === 0)) lastZero = n
     }
     states = out
-    ones = row[ones]
-    if (r === 0 && n >= a+30 && n <= lastProbe && (n-a-30) % 18 === 0) {
+    if (probe) ones = row[ones]
+    if (n >= a+30 && n <= lastProbe && (n-a-30) % 18 === 0) {
       assert.equal(trueScore[n], 0)
       assert.notEqual(ones % 5, 0)
       witnessed++
@@ -81,23 +94,60 @@ function chain(a, r, z) {
     n += 3
   }
   assert.equal(states.length, 1)
-  assert.equal(states[0], ones)
-  assert.equal(witnessed, r === 0 ? z/3 : 0)
+  if (probe) assert.equal(states[0], ones)
+  assert.equal(witnessed, r === 0 ? probe/3 : 0)
   let t = states[0]
   for (let i = 1; i <= 5; i++) {
     assert.equal(t % 5, trueScore[n-3*i])
     t = Math.floor(t/5)
   }
-  return last-a+1
+  return { F: last-a+1, T: lastZero-a+1 }
 }
 
-console.log('k  z  start  numberOfErrorsTested  lastTestedOffset  exactFullDelay')
-for (const [k,z] of cases.entries()) {
+function delays(a, probe = 0) {
+  let F = 0
+  let T = 0
+  for (let r = 0; r < 3; r++) {
+    const d = chain(a,r,probe)
+    F = Math.max(F,d.F)
+    T = Math.max(T,d.T)
+  }
+  assert.ok(T <= F && 2*F <= a+380)
+  let b = a+146
+  while (b % 6 === 0 && b > 864) b /= 6
+  assert.equal(2*F === a+380, b === 864)
+  assert.equal(2*T === a+380, b === 864)
+  return { F, T }
+}
+
+const firstPeaks = []
+for (let a = 0; a <= 7684; a++) {
+  const { F, T } = delays(a)
+  if (2*F === a+380) firstPeaks.push(a)
+  for (const z of [36,216]) {
+    if (24*z-146 <= a && a <= 36*z-300) {
+      assert.equal(F,T)
+      assert.equal(F+a,36*z-29)
+    }
+  }
+}
+assert.deepEqual(firstPeaks,[718,5038])
+console.log('All 7685 early starts checked. Equality at', firstPeaks)
+console.log('z | start | errors tested | last offset tested | F = T | peak start | peak delay')
+for (const z of cases) {
   for (let m = z-39; m <= 2*z-15; m += 6) assert.equal(trueScore[3*m],0)
   for (let m = 2*z-9; m <= 4*z-9; m += 6) assert.notEqual(trueScore[3*m],0)
   const a = 27*z-21
-  const F = Math.max(...[0,1,2].map(r => chain(a,r,z)))
-  assert.ok(F > 6*z+12)
-  assert.ok(a+F <= Math.max(11700,9*a+684))
-  console.log(k,z,a,z/3,6*z+12,F)
+  const { F, T } = delays(a,z)
+  assert.equal(F,9*z-8)
+  assert.equal(F,T)
+  const peak = 24*z-146
+  const high = delays(peak)
+  assert.equal(high.T,12*z+117)
+  assert.equal(high.F,high.T)
+  const end = 36*z-(z >= 1296 ? 92 : 300)
+  const right = delays(end)
+  assert.equal(right.T+end,36*z-29)
+  assert.equal(right.F,right.T)
+  console.log(z,a,z/3,6*z+12,F,peak,high.F)
 }

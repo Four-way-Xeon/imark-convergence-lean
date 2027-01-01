@@ -45,11 +45,14 @@ The default build needs neither Node.js nor an external solver. With Node.js 22 
 ```powershell
 node .\scripts\replay-rays.mjs
 node .\scripts\replay-full.mjs
+node .\scripts\replay-six.mjs
 $solver = Join-Path (lean --print-prefix) 'bin\cadical.exe'
 node .\scripts\reproduce-confinement.mjs $solver
 ```
 
 The first recomputes the three examples in [RAYS](RAYS.md) using integer heap indices, with a separate minimization of the outcome histories. It does not compute the last numerical discrepancies. The second regenerates and compares fourteen refutations in [PhaseConfinementData](IMark/Research/PhaseConfinementData.lean). It uses CaDiCaL from the Windows Lean 4.37.1 distribution. Different solver versions may produce different proofs. The formal check only needs the committed data.
+
+The [steps 3 and 15 replay](scripts/replay-six.mjs) enumerates legal initial histories in each residue class separately, computes both minimum delays for every start from 0 through 7684, and tests the equality condition, sample formula and interval endpoints on five further scales. [SixWavesSharp](IMark/Research/SixWavesSharp.lean) handles every start, including all subsequent scales. The script is an independent check of finite instances.
 
 ### Additional certificate checks
 
@@ -180,6 +183,9 @@ Use PowerShell **7.4 or newer** so redirecting native output preserves the byte 
 | `RayRates` | Local counts, classification and the decision procedure for a lower rate |
 | `RayFloors` | Explicit additive constants for both unconditional high-rate bounds |
 | `SixWaves` | Separation of pointwise and uniform convergence for steps 3 and 15 |
+| `ParityWaves` | Existence of a uniform bound exactly at even exponents in the ratio-five family |
+| `SharpWaves` | Optimal delays, equality cases and rational approximations for steps 3 and 15 |
+| `Opposites` | Arithmetic classification for equal positive even orders at three |
 | `WavePowers` | Exact projection and separation for every odd power of three |
 | `TwoOrders` | Growing winning progressions, doubling and balanced ternary obstructions |
 | `ThirdPowers` | Residue and parity control and a positive family at each 3-adic order |
